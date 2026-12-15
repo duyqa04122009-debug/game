@@ -1,7 +1,7 @@
-var CACHE = 'qvt-v2';
+var CACHE = 'qvt-v3';
 var FILES = [
   './', 'index.html', 'style.css', 'firebase-config.js', 'lang.js', 'sound.js', 'save.js', 'game.js', 'app.js',
-  'phaser.min.js', 'firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-firestore-compat.js'
+  'three-bundle.js', 'firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-firestore-compat.js'
 ];
 
 self.addEventListener('install', function (e) {

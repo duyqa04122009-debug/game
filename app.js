@@ -206,6 +206,7 @@
     if (!Save.data) return;
     $('valMoney').textContent = fmt(Save.data.money);
     $('valGem').textContent = fmt(Save.data.gems);
+    $('avStar').textContent = fmt(Save.data.stars);
   }
 
   function statusText(k) { return window.t(k); }

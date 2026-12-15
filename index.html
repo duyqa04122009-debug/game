@@ -44,10 +44,11 @@
 
 <!-- 3. Game -->
 <div id="gameWrap" class="hidden">
-  <div id="phaser"></div>
+  <div id="stage"></div>
+  <div id="labels"></div>
 
   <div id="topbar">
-    <button id="btnProfile" class="avatar" type="button" aria-label="Hồ sơ"><span>🧑‍🍳</span></button>
+    <button id="btnProfile" class="avatar" type="button" aria-label="Hồ sơ"><span>🧑‍🍳</span><em id="avStar">0</em></button>
     <div id="cur">
       <div class="cur"><span class="ic">💰</span><b id="valMoney">0</b><button class="plus" type="button" data-open="shop:exchange" aria-label="Đổi tiền">+</button></div>
       <div class="cur"><span class="ic">💎</span><b id="valGem">0</b><button class="plus" type="button" data-open="shop:gems" aria-label="Kim cương">+</button></div>
@@ -80,7 +81,7 @@
 <script src="firebase-auth-compat.js"></script>
 <script src="firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="phaser.min.js"></script>
+<script src="three-bundle.js"></script>
 <script src="lang.js"></script>
 <script src="sound.js"></script>
 <script src="save.js"></script>

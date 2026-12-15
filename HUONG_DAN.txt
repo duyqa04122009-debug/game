@@ -1,18 +1,10 @@
-QUAN VIET TYCOON - GIAI DOAN 2
+QUAN VIET TYCOON - BAN 3D (GIAI DOAN 2.5)
 
-CACH CAP NHAT (da co Giai doan 1 tren GitHub):
-1) Giai nen zip, up TAT CA file len repo (chon ghi de file cu, KHONG up de len firebase-config.js
-   neu ban da dien cau hinh Firebase vao file cu; giu lai file cu cua ban).
-2) Doi 1-2 phut GitHub Pages cap nhat, mo lai link. Neu van thay ban cu: dong han trang roi mo lai.
+CACH CAP NHAT (da co ban cu tren GitHub):
+1) Giai nen zip. Vao repo GitHub > Add file > Upload files > chon TAT CA file vua giai nen
+   (KHONG chon firebase-config.js neu ban da dien Firebase, de giu file cu cua ban).
+2) Vao repo, xoa file phaser.min.js (khong con dung nua): mo file > bieu tuong thung rac > Commit.
+3) Doi 1-2 phut. Mo link game. Neu van thay ban cu: dong han trang roi mo lai.
+4) Quy tac Firestore khong doi so voi ban truoc, khong can dan lai.
 
-QUAN TRONG - CAP NHAT QUY TAC FIRESTORE (de luu duoc du lieu moi):
-- Firebase Console > Firestore Database > Rules > dan noi dung file firestore.rules > Publish
-
-CACH CHOI:
-- Dung joystick di toi cac o sang tren san, dung tren o de mua do (bep, ban, bien hieu, noi pho...).
-- Mua du BEP va BAN thi khach bat dau vao quan, an xong tra tien.
-- Thanh duoi: Quan, Nhan vien, Thuc don, Nhiem vu (diem danh nhan kim cuong), Cua hang (doi kim cuong lay tien).
-- Goc trai: ho so. Goc phai: cai dat (ngon ngu, am thanh, luu, dang xuat, xoa tai khoan).
-
-Cau hinh Firebase moi (neu chua co): xem phan huong dan Giai doan 1 (firebase-config.js, bat Email/Google/Anonymous,
-them <ten>.github.io vao Authorized domains).
+DIEU KHIEN: joystick o goc trai duoi. Dung len o sang de mua do. Ban, bep, quay, ghe la vat can that.

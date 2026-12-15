@@ -224,3 +224,104 @@ button.pill{font-size:19px;padding:5px 13px}
 /* Sửa: để tiêu đề và dây treo không bị cắt, chỉ cuộn phần thân bảng */
 .board{overflow:visible;max-height:none}
 #panelBody{max-height:54vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px}
+
+/* =====================================================================
+   Giai đoạn 2.5: phong cách "kẹo" sáng, bóng, viền trắng (giống game tycoon 3D)
+   ===================================================================== */
+:root{--orange:#ffa31a;--orange2:#ff7a00;--blue:#4aa0ff;--blue2:#2f6bff;--purple:#b57bff;--purple2:#7a3ff0;--cream:#fff6dc;--ink:#5a3a1a}
+
+#stage{position:absolute;inset:0}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#phaser{display:none}
+
+/* --- Màn hình đăng nhập / tải: trời xanh, cỏ xanh --- */
+.screen{background:linear-gradient(#6fcaff 0%,#c9f1ff 42%,#9be15d 42.1%,#6cc23f 100%)}
+.card{background:var(--cream);border:4px solid #fff;box-shadow:0 0 0 4px var(--orange),0 18px 40px rgba(0,0,0,.3);color:var(--ink)}
+.card h2{color:var(--orange2)}
+.logo{
+  color:#ffd24a;-webkit-text-stroke:2px #8a2a10;paint-order:stroke fill;
+  text-shadow:0 4px 0 #b3361a,0 8px 14px rgba(0,0,0,.25);
+}
+.logo span{color:#fff;-webkit-text-stroke:0;text-shadow:0 2px 0 #b3361a}
+.tabs{background:rgba(255,163,26,.2)}
+.tabs button{color:#8a4a10}
+.tabs button.on{background:linear-gradient(#ffc13d,#ff8a00);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+input{background:#fff;color:#4a2c10;border:2px solid #ffd9a0}
+input::placeholder{color:#b89a78}
+input:focus{border-color:var(--orange)}
+.btn{border:3px solid #fff;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.btn.primary{background:linear-gradient(#ffc13d,#ff8a00);box-shadow:0 5px 0 #c25b00,0 8px 12px rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.5)}
+.btn.google{background:#fff;color:#3a3a4a;border:3px solid #e3e3e3;box-shadow:0 5px 0 #c9c9c9;text-shadow:none}
+.btn.ghost{background:rgba(255,163,26,.12);border:3px solid #ffb84d;color:#c65f00;text-shadow:none}
+.link{color:#d96a00}
+.link.danger{color:#d23b2a}
+.or{color:#8a6a48}
+.msg{color:#d23b2a}.msg.ok{color:#238a3d}
+.note{color:#7a5c40}
+.bar{background:rgba(255,255,255,.55);border:3px solid #fff;box-shadow:0 0 0 3px var(--orange)}
+.bar b{background:linear-gradient(#ffc13d,#ff8a00)}
+#loadTip{color:#2a5a1a;font-weight:700}
+.owner{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45);font-weight:800}
+.owner b{color:#ffe066}
+.dot{border:2px solid #fff}
+.lanterns i{box-shadow:0 0 24px 4px rgba(255,150,60,.5)}
+
+/* --- Thanh trên --- */
+.avatar{position:relative;border:4px solid #fff;background:radial-gradient(circle at 35% 30%,#ffe9a8,#ffb400);box-shadow:0 4px 0 #c27a00,0 6px 10px rgba(0,0,0,.3)}
+#avStar{
+  position:absolute;right:-9px;bottom:-7px;min-width:26px;padding:1px 6px;border-radius:12px;
+  background:linear-gradient(#ffd24a,#ff9a00);border:2px solid #fff;font-style:normal;font-size:12px;font-weight:900;color:#7a3a00;
+}
+.round{border:4px solid #fff;background:linear-gradient(#ffc13d,#ff8a00);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3);box-shadow:0 4px 0 #c25b00,0 6px 10px rgba(0,0,0,.3)}
+.cur{border:3px solid #fff;background:linear-gradient(#5aaeff,#2f6bff);box-shadow:0 4px 0 #1a3fa8,0 6px 10px rgba(0,0,0,.28)}
+.cur + .cur{background:linear-gradient(#c493ff,#7a3ff0);box-shadow:0 4px 0 #4d1fa8,0 6px 10px rgba(0,0,0,.28)}
+.cur b{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.plus{border:2px solid #fff;background:linear-gradient(#8be85f,#3fae2a);box-shadow:0 2px 0 #26731a}
+
+/* --- Thanh dưới --- */
+#nav{background:linear-gradient(#fff8e6,#ffe3a6);border-top:4px solid #fff;box-shadow:0 -4px 0 var(--orange),0 -8px 18px rgba(0,0,0,.25)}
+#nav button{color:#8a4a10}
+#nav button.on{background:linear-gradient(#ffc13d,#ff8a00);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 3px 0 #c25b00}
+
+/* --- Joystick và thông báo --- */
+#joy{background:rgba(255,255,255,.28);border:4px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+#knob{background:radial-gradient(circle at 35% 30%,#ffe9a8,#ff9a00);border:3px solid #fff}
+#toast{background:#fff;color:#7a3a00;border:3px solid var(--orange);box-shadow:0 4px 0 #c25b00}
+
+/* --- Bảng (cửa hàng, cài đặt...) --- */
+.modal{background:rgba(40,28,14,.55)}
+.board{background:linear-gradient(#fff8e6,#ffe9b8);border:4px solid #fff;box-shadow:0 0 0 4px var(--orange),0 16px 40px rgba(0,0,0,.4);color:var(--ink)}
+.board::before,.board::after{background:#c25b00}
+.board-title{border:3px solid #fff;background:linear-gradient(#ffc13d,#ff8a00);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3);box-shadow:0 4px 0 #c25b00}
+.item{background:#fff;color:#4a2c10;box-shadow:0 3px 0 #f0c98a;border:2px solid #ffe1a8}
+.soonmsg,.note2{color:#7a5c40}
+.subtabs,.seg{background:rgba(255,163,26,.22)}
+.subtabs button,.seg button{color:#8a4a10}
+.subtabs button.on,.seg button.on{background:linear-gradient(#ffc13d,#ff8a00);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.row{color:var(--ink)}
+.prof{color:var(--ink)}
+.prof b{color:#e06a00}
+.bigavatar{border:5px solid #fff;box-shadow:0 4px 0 #c27a00}
+.btn.mini{background:#d9d2c2;box-shadow:0 3px 0 #b3ab98;border:2px solid #fff}
+.btn.mini.primary{background:linear-gradient(#ffc13d,#ff8a00);box-shadow:0 3px 0 #c25b00}
+
+/* --- Nhãn nổi trong cảnh 3D --- */
+.lbl{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;white-space:nowrap}
+.lbl.spot{text-align:center;font-weight:800;font-size:13px;color:#fff}
+.lbl.spot .sn{display:block;padding:2px 9px;border-radius:10px;background:rgba(40,30,20,.68);border:2px solid #fff}
+.lbl.spot .sc{display:block;margin-top:3px;font-size:18px;color:#ffe066;-webkit-text-stroke:4px #7a4a00;paint-order:stroke fill}
+.lbl.spot .sc.no{color:#ffb0a2}
+.lbl.name{padding:2px 9px;border-radius:10px;background:rgba(40,30,20,.7);border:2px solid #fff;color:#fff;font-size:12px;font-weight:800}
+.lbl.bubble{font-size:24px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.3))}
+.lbl.ring{
+  width:64px;height:64px;border-radius:50%;
+  background:conic-gradient(#ffd24a calc(var(--p,0) * 360deg),rgba(0,0,0,.4) 0);
+  -webkit-mask:radial-gradient(circle,transparent 21px,#000 22px);mask:radial-gradient(circle,transparent 21px,#000 22px);
+}
+.lbl.float{
+  font-size:20px;font-weight:900;color:#ffe066;-webkit-text-stroke:4px #7a4a00;paint-order:stroke fill;
+  transform:translate(-50%,-100%);animation:floatup 1s ease-out forwards;
+}
+.lbl.float.neg{color:#ffb0a2}
+@keyframes floatup{from{opacity:1;margin-top:0}to{opacity:0;margin-top:-56px}}
