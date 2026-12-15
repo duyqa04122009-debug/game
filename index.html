@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#15182f">
+<title>Quán Việt Tycoon</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 1. Đăng nhập / Đăng ký -->
+<section id="authScreen" class="screen">
+  <div class="lanterns" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="card">
+    <h1 class="logo">Quán Việt<span>Tycoon</span></h1>
+    <div class="tabs">
+      <button id="tabLogin" class="on" type="button">Đăng nhập</button>
+      <button id="tabReg" type="button">Đăng ký</button>
+    </div>
+    <input id="inName" class="hidden" type="text" placeholder="Tên chủ quán" maxlength="16" autocomplete="nickname">
+    <input id="inEmail" type="email" placeholder="Email" autocomplete="email">
+    <input id="inPass" type="password" placeholder="Mật khẩu (từ 6 ký tự)" autocomplete="current-password">
+    <button id="btnMain" class="btn primary" type="button">Đăng nhập</button>
+    <button id="btnForgot" class="link" type="button">Quên mật khẩu?</button>
+    <div class="or">hoặc</div>
+    <button id="btnGoogle" class="btn google" type="button">Đăng nhập bằng Google</button>
+    <button id="btnGuest" class="btn ghost" type="button">Chơi khách</button>
+    <p id="msg" class="msg" role="alert"></p>
+    <p id="netNote" class="note"></p>
+  </div>
+</section>
+
+<!-- 2. Màn hình tải -->
+<section id="loadScreen" class="screen hidden">
+  <div class="lanterns" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="center">
+    <h1 class="logo big">Quán Việt<span>Tycoon</span></h1>
+    <div class="bar"><b id="barFill"></b></div>
+    <p id="loadTip">Đang nhóm bếp...</p>
+  </div>
+  <div class="owner">Chủ quán: <b id="ownerName"></b> · <span id="ownerNetTxt"></span><span id="ownerNet" class="dot"></span></div>
+</section>
+
+<!-- 3. Game -->
+<div id="gameWrap" class="hidden">
+  <div id="phaser"></div>
+
+  <div id="topbar">
+    <button id="btnProfile" class="avatar" type="button" aria-label="Hồ sơ"><span>🧑‍🍳</span></button>
+    <div id="cur">
+      <div class="cur"><span class="ic">💰</span><b id="valMoney">0</b><button class="plus" type="button" data-open="shop:exchange" aria-label="Đổi tiền">+</button></div>
+      <div class="cur"><span class="ic">💎</span><b id="valGem">0</b><button class="plus" type="button" data-open="shop:gems" aria-label="Kim cương">+</button></div>
+    </div>
+    <button id="btnSettings" class="round" type="button" aria-label="Cài đặt">⚙</button>
+  </div>
+
+  <div id="joy"><div id="knob"></div></div>
+
+  <nav id="nav">
+    <button type="button" data-tab="home" class="on"><i>🏠</i><span data-i="nav_home">Quán</span></button>
+    <button type="button" data-tab="staff"><i>🧑‍🍳</i><span data-i="nav_staff">Nhân viên</span></button>
+    <button type="button" data-tab="menu"><i>📖</i><span data-i="nav_menu">Thực đơn</span></button>
+    <button type="button" data-tab="quest"><i>📜</i><span data-i="nav_quest">Nhiệm vụ</span></button>
+    <button type="button" data-tab="shop"><i>🛒</i><span data-i="nav_shop">Cửa hàng</span></button>
+  </nav>
+
+  <div id="panel" class="modal hidden">
+    <div class="board">
+      <div class="board-title" id="panelTitle"></div>
+      <div id="panelBody"></div>
+      <button id="panelClose" class="btn ghost" type="button" data-i="close">Đóng</button>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+</div>
+
+<script src="firebase-app-compat.js"></script>
+<script src="firebase-auth-compat.js"></script>
+<script src="firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="phaser.min.js"></script>
+<script src="lang.js"></script>
+<script src="sound.js"></script>
+<script src="save.js"></script>
+<script src="game.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

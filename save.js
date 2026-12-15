@@ -1,0 +1,190 @@
+(function () {
+  'use strict';
+
+  // ---------- Khởi tạo Firebase (nếu đã điền cấu hình) ----------
+  var FB = { ready: false, auth: null, db: null };
+  window.FB = FB;
+  try {
+    var cfg = window.FIREBASE_CONFIG;
+    if (window.firebase && cfg && cfg.apiKey && String(cfg.apiKey).indexOf('DIEN') !== 0) {
+      firebase.initializeApp(cfg);
+      FB.auth = firebase.auth();
+      FB.db = firebase.firestore();
+      FB.ready = true;
+    }
+  } catch (e) {
+    console.warn('Firebase lỗi khởi tạo', e);
+  }
+
+  var Save = { uid: null, data: null, dirty: false, status: 'saved_local', onStatus: null, _iv: null, _bound: false, tampered: false };
+  window.Save = Save;
+
+  // ---------- Mã kiểm tra (chặn sửa file lưu một cách dễ dàng) ----------
+  function stable(v) {
+    if (v === null || typeof v !== 'object') return JSON.stringify(v);
+    if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']';
+    return '{' + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ':' + stable(v[k]); }).join(',') + '}';
+  }
+  Save.sign = function (d) {
+    var c = {};
+    for (var k in d) if (k !== 'sum' && Object.prototype.hasOwnProperty.call(d, k)) c[k] = d[k];
+    var s = stable(c) + '|qvt-2026';
+    var h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+  };
+
+  Save.key = function (uid) { return 'qvt_save_' + uid; };
+  Save.bakKey = function (uid) { return 'qvt_save_' + uid + '_bak'; };
+
+  Save.defaults = function (name) {
+    return {
+      v: 2, name: name || 'Chủ quán', money: 500, gems: 20, stars: 0,
+      pos: { c: 6, r: 6 }, bought: {}, settings: { lang: 'vi', sound: true },
+      daily: { date: '', streak: 0 }, maxT: 0, t: 0
+    };
+  };
+
+  // Bổ sung các trường còn thiếu (nâng cấp từ bản lưu cũ)
+  Save.migrate = function (d, name) {
+    var def = Save.defaults(name);
+    for (var k in def) {
+      if (d[k] === undefined || d[k] === null) d[k] = def[k];
+    }
+    if (!d.settings) d.settings = def.settings;
+    if (d.settings.lang !== 'en') d.settings.lang = 'vi';
+    if (typeof d.settings.sound !== 'boolean') d.settings.sound = true;
+    if (!d.daily) d.daily = def.daily;
+    if (!d.bought) d.bought = {};
+    d.money = Math.max(0, Number(d.money) || 0);
+    d.gems = Math.max(0, Number(d.gems) || 0);
+    d.v = 2;
+    return d;
+  };
+
+  Save.setStatus = function (s) {
+    Save.status = s;
+    if (typeof Save.onStatus === 'function') Save.onStatus(s);
+  };
+
+  Save.canCloud = function () {
+    return !!(FB.ready && navigator.onLine && Save.uid && Save.uid.indexOf('local-') !== 0 &&
+      FB.auth.currentUser && FB.auth.currentUser.uid === Save.uid);
+  };
+
+  function readKey(key) {
+    try {
+      var s = localStorage.getItem(key);
+      if (!s) return null;
+      var d = JSON.parse(s);
+      if (d.sum !== undefined && d.sum !== Save.sign(d)) { Save.tampered = true; return null; }
+      return d;
+    } catch (e) { return null; }
+  }
+  Save.readLocal = function (uid) {
+    return readKey(Save.key(uid)) || readKey(Save.bakKey(uid));
+  };
+
+  // Chờ Firebase khôi phục phiên đăng nhập cũ (chạy được cả khi offline)
+  Save.waitAuth = function () {
+    if (!FB.ready) return Promise.resolve(null);
+    return new Promise(function (resolve) {
+      var done = false;
+      var timer = setTimeout(function () {
+        if (!done) { done = true; resolve(FB.auth.currentUser); }
+      }, 2500);
+      var off = FB.auth.onAuthStateChanged(function (u) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        off();
+        resolve(u);
+      });
+    });
+  };
+
+  // Nạp tiến trình: lấy bản mới hơn giữa máy và đám mây
+  Save.load = function (uid, name) {
+    Save.uid = uid;
+    var local = Save.readLocal(uid);
+    var cloudP = Promise.resolve(null);
+    if (Save.canCloud()) {
+      cloudP = Promise.race([
+        FB.db.collection('users').doc(uid).get().then(function (d) { return d.exists ? d.data() : null; }),
+        new Promise(function (r) { setTimeout(function () { r(null); }, 3500); })
+      ]).catch(function () { return null; });
+    }
+    return cloudP.then(function (cloud) {
+      var d = local;
+      if (cloud && (!local || (cloud.t || 0) > (local.t || 0))) d = cloud;
+      if (!d) d = Save.defaults(name);
+      if (name) d.name = name;
+      Save.data = Save.migrate(d, name);
+      Save.write();
+      return Save.data;
+    });
+  };
+
+  // Ghi vào máy ngay, đẩy lên đám mây nếu có mạng
+  Save.write = function () {
+    if (!Save.data || !Save.uid) return;
+    var d = Save.data;
+    d.t = Date.now();
+    if (d.t > (d.maxT || 0)) d.maxT = d.t;
+    try {
+      var old = localStorage.getItem(Save.key(Save.uid));
+      if (old) {
+        var od = JSON.parse(old);
+        if (od.sum === undefined || od.sum === Save.sign(od)) localStorage.setItem(Save.bakKey(Save.uid), old);
+      }
+      d.sum = Save.sign(d);
+      localStorage.setItem(Save.key(Save.uid), JSON.stringify(d));
+    } catch (e) {}
+    Save.dirty = true;
+    Save.push();
+  };
+
+  Save.push = function () {
+    if (!Save.dirty) return;
+    if (!Save.canCloud()) {
+      Save.setStatus(navigator.onLine ? 'saved_local' : 'saved_offline');
+      return;
+    }
+    var snap = JSON.parse(JSON.stringify(Save.data));
+    Save.setStatus('syncing');
+    FB.db.collection('users').doc(Save.uid).set(snap, { merge: true }).then(function () {
+      if (Save.data && Save.data.t === snap.t) Save.dirty = false;
+      Save.setStatus('synced');
+    }).catch(function () {
+      Save.setStatus('sync_fail');
+    });
+  };
+
+  // Xóa dữ liệu trong máy và trên đám mây (dùng khi xóa tài khoản)
+  Save.wipe = function () {
+    var uid = Save.uid;
+    try { localStorage.removeItem(Save.key(uid)); localStorage.removeItem(Save.bakKey(uid)); } catch (e) {}
+    Save.dirty = false;
+    Save.data = null;
+    clearInterval(Save._iv);
+    if (FB.ready && uid && uid.indexOf('local-') !== 0 && navigator.onLine) {
+      return FB.db.collection('users').doc(uid).delete().catch(function () {});
+    }
+    return Promise.resolve();
+  };
+
+  // Tự lưu: mỗi 8 giây, khi thu nhỏ app, khi đóng trang, khi có mạng lại
+  Save.start = function (beforeSave) {
+    function tick() {
+      if (typeof beforeSave === 'function') beforeSave();
+      Save.write();
+    }
+    clearInterval(Save._iv);
+    Save._iv = setInterval(tick, 8000);
+    if (Save._bound) return;
+    Save._bound = true;
+    document.addEventListener('visibilitychange', function () { if (document.hidden) tick(); });
+    window.addEventListener('pagehide', tick);
+    window.addEventListener('online', function () { Save.push(); });
+  };
+})();

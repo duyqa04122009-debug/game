@@ -1,0 +1,450 @@
+(function () {
+  'use strict';
+
+  function $(id) { return document.getElementById(id); }
+  var SKEY = 'qvt_session';
+  var FB = window.FB;
+  var mode = 'login';
+  var busy = false;
+  var started = false;
+  var panelName = null;
+  var shopTab = 'gems';
+  var BAD_WORDS = ['dm', 'dmm', 'đm', 'cc', 'lồn', 'cặc', 'buồi', 'đụ', 'fuck', 'shit', 'admin'];
+
+  // ---------- Tiện ích ----------
+  function msg(text, ok) {
+    var m = $('msg');
+    m.textContent = text || '';
+    m.className = 'msg' + (ok ? ' ok' : '');
+  }
+  function setBusy(b) {
+    busy = b;
+    ['btnMain', 'btnGoogle', 'btnGuest', 'btnForgot'].forEach(function (id) { $(id).disabled = b; });
+  }
+  function fmt(n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function readSession() {
+    try { var s = localStorage.getItem(SKEY); return s ? JSON.parse(s) : null; } catch (e) { return null; }
+  }
+  function toast(text) {
+    var el = $('toast');
+    el.textContent = text;
+    el.classList.remove('hidden');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.classList.add('hidden'); }, 1800);
+  }
+  function badName(n) {
+    var low = n.toLowerCase().replace(/\s+/g, '');
+    for (var i = 0; i < BAD_WORDS.length; i++) if (low.indexOf(BAD_WORDS[i]) >= 0) return true;
+    return false;
+  }
+
+  function errText(e) {
+    var c = (e && e.code) || '';
+    var map = {
+      'auth/invalid-email': 'Email chưa đúng định dạng.',
+      'auth/user-not-found': 'Không tìm thấy tài khoản này.',
+      'auth/wrong-password': 'Sai mật khẩu.',
+      'auth/invalid-credential': 'Email hoặc mật khẩu chưa đúng.',
+      'auth/email-already-in-use': 'Email này đã có tài khoản. Hãy chuyển sang Đăng nhập.',
+      'auth/weak-password': 'Mật khẩu cần ít nhất 6 ký tự.',
+      'auth/network-request-failed': 'Mạng yếu hoặc mất kết nối. Thử lại sau.',
+      'auth/too-many-requests': 'Thử quá nhiều lần. Đợi một lúc rồi thử lại.',
+      'auth/popup-closed-by-user': 'Bạn đã đóng cửa sổ Google.',
+      'auth/cancelled-popup-request': 'Bạn đã đóng cửa sổ Google.',
+      'auth/popup-blocked': 'Trình duyệt chặn cửa sổ Google. Hãy cho phép cửa sổ bật lên.',
+      'auth/operation-not-allowed': 'Cách đăng nhập này chưa bật trong Firebase (Authentication > Sign-in method).',
+      'auth/unauthorized-domain': 'Tên miền chưa được thêm vào Firebase (Authentication > Settings > Authorized domains).',
+      'auth/requires-recent-login': 'Cần đăng nhập lại rồi thử xóa tài khoản một lần nữa.'
+    };
+    return map[c] || ('Có lỗi xảy ra' + (c ? ' (' + c + ')' : '') + '.');
+  }
+
+  // ---------- Trạng thái mạng ----------
+  function updateNet() {
+    var on = navigator.onLine;
+    $('ownerNet').className = 'dot' + (on ? ' on' : '');
+    $('ownerNetTxt').textContent = on ? 'Online' : 'Offline';
+    var note = '';
+    if (!FB.ready) note = 'Chưa cấu hình Firebase: chỉ chơi khách offline.';
+    else if (!on) note = 'Bạn đang offline. Có thể chơi khách, tiến trình lưu trong máy.';
+    $('netNote').textContent = note;
+  }
+  window.addEventListener('online', updateNet);
+  window.addEventListener('offline', updateNet);
+
+  // ---------- Đăng nhập / đăng ký ----------
+  function setMode(m) {
+    mode = m;
+    $('tabLogin').classList.toggle('on', m === 'login');
+    $('tabReg').classList.toggle('on', m === 'reg');
+    $('inName').classList.toggle('hidden', m !== 'reg');
+    $('btnForgot').classList.toggle('hidden', m !== 'login');
+    $('btnMain').textContent = m === 'reg' ? 'Tạo tài khoản' : 'Đăng nhập';
+    $('inPass').setAttribute('autocomplete', m === 'reg' ? 'new-password' : 'current-password');
+    msg('');
+  }
+  $('tabLogin').addEventListener('click', function () { setMode('login'); });
+  $('tabReg').addEventListener('click', function () { setMode('reg'); });
+
+  function needNet() {
+    if (!FB.ready) { msg('Chưa cấu hình Firebase. Mở file firebase-config.js để điền, hoặc bấm "Chơi khách".'); return true; }
+    if (!navigator.onLine) { msg('Đang offline. Đăng nhập lần đầu cần mạng, bạn có thể bấm "Chơi khách".'); return true; }
+    return false;
+  }
+
+  function go(uid, name, m) {
+    var s = { uid: uid, name: name, mode: m };
+    try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch (e) {}
+    runLoading(s);
+  }
+
+  $('btnMain').addEventListener('click', function () {
+    if (busy || needNet()) return;
+    var email = $('inEmail').value.trim();
+    var pass = $('inPass').value;
+    var name = $('inName').value.trim();
+    if (!email || !pass) { msg('Nhập email và mật khẩu.'); return; }
+    if (mode === 'reg') {
+      if (name.length < 2) { msg('Tên chủ quán cần ít nhất 2 ký tự.'); return; }
+      if (badName(name)) { msg('Tên này không phù hợp. Hãy chọn tên khác.'); return; }
+      setBusy(true);
+      FB.auth.createUserWithEmailAndPassword(email, pass).then(function (cr) {
+        cr.user.sendEmailVerification().catch(function () {});
+        return cr.user.updateProfile({ displayName: name }).catch(function () {}).then(function () {
+          go(cr.user.uid, name, 'account');
+        });
+      }).catch(function (e) { msg(errText(e)); setBusy(false); });
+    } else {
+      setBusy(true);
+      FB.auth.signInWithEmailAndPassword(email, pass).then(function (cr) {
+        go(cr.user.uid, cr.user.displayName || email.split('@')[0], 'account');
+      }).catch(function (e) { msg(errText(e)); setBusy(false); });
+    }
+  });
+
+  $('btnForgot').addEventListener('click', function () {
+    if (busy || needNet()) return;
+    var email = $('inEmail').value.trim();
+    if (!email) { msg('Nhập email của bạn ở ô Email rồi bấm lại.'); return; }
+    setBusy(true);
+    FB.auth.sendPasswordResetEmail(email).then(function () {
+      msg('Đã gửi email đặt lại mật khẩu. Hãy kiểm tra hộp thư (cả thư rác).', true);
+      setBusy(false);
+    }).catch(function (e) { msg(errText(e)); setBusy(false); });
+  });
+
+  $('btnGoogle').addEventListener('click', function () {
+    if (busy || needNet()) return;
+    if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+      msg('Đăng nhập Google trên APK sẽ thêm ở giai đoạn đóng gói. Tạm dùng email hoặc chơi khách.');
+      return;
+    }
+    setBusy(true);
+    FB.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(function (cr) {
+      var u = cr.user;
+      go(u.uid, u.displayName || (u.email ? u.email.split('@')[0] : 'Chủ quán'), 'account');
+    }).catch(function (e) { msg(errText(e)); setBusy(false); });
+  });
+
+  function goLocal(name) {
+    var uid = 'local-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    go(uid, name, 'local');
+  }
+  $('btnGuest').addEventListener('click', function () {
+    if (busy) return;
+    setBusy(true);
+    var name = 'Khách ' + Math.floor(1000 + Math.random() * 9000);
+    if (FB.ready && navigator.onLine) {
+      FB.auth.signInAnonymously().then(function (cr) {
+        go(cr.user.uid, name, 'guest');
+      }).catch(function () { goLocal(name); });
+    } else {
+      goLocal(name);
+    }
+  });
+
+  // ---------- Màn hình tải ----------
+  var TIPS = ['Đang nhóm bếp...', 'Đang treo đèn lồng...', 'Đang quét vỉa hè...', 'Đang chuẩn bị nồi nước dùng...'];
+
+  function runLoading(s) {
+    $('authScreen').classList.add('hidden');
+    $('loadScreen').classList.remove('hidden');
+    $('ownerName').textContent = s.name;
+    updateNet();
+
+    var fill = $('barFill'), tip = $('loadTip'), p = 0, i = 0;
+    var timer = setInterval(function () {
+      p = Math.min(p + 6 + Math.random() * 10, 90);
+      fill.style.width = p + '%';
+      tip.textContent = TIPS[i++ % TIPS.length];
+    }, 420);
+    var t0 = Date.now();
+
+    Save.waitAuth().then(function () {
+      return Save.load(s.uid, s.name);
+    }).catch(function (e) {
+      console.warn('Nạp lỗi', e);
+      Save.uid = s.uid;
+      Save.data = Save.migrate(Save.defaults(s.name), s.name);
+    }).then(function () {
+      var wait = Math.max(0, 1800 - (Date.now() - t0));
+      setTimeout(function () {
+        clearInterval(timer);
+        fill.style.width = '100%';
+        setTimeout(function () { startGame(s); }, 350);
+      }, wait);
+    });
+  }
+
+  // ---------- HUD ----------
+  function setHud() {
+    if (!Save.data) return;
+    $('valMoney').textContent = fmt(Save.data.money);
+    $('valGem').textContent = fmt(Save.data.gems);
+  }
+
+  function statusText(k) { return window.t(k); }
+
+  function startGame(s) {
+    if (started) return;
+    started = true;
+    window.__session = s;
+    var st = Save.data.settings;
+    window.LANG = st.lang;
+    Sound.on = st.sound;
+    applyLang();
+    $('loadScreen').classList.add('hidden');
+    $('gameWrap').classList.remove('hidden');
+    setHud();
+    Game.onChange = setHud;
+    setInterval(setHud, 800);
+    Save.onStatus = function () { var el = $('saveState'); if (el) el.textContent = statusText(Save.status); };
+    Save.setStatus(navigator.onLine ? 'saved_local' : 'saved_offline');
+    Game.start(Save.data);
+    Save.start(function () { Game.snapshot(); });
+    if (Save.tampered) toast('Phát hiện bản lưu bị sửa, đã dùng bản sao lưu.');
+  }
+
+  // ---------- Điểm danh ----------
+  function dayKey(ms) {
+    var d = new Date(ms);
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+  function clockOk() {
+    // Chặn tua ngược đồng hồ để gian lận điểm danh
+    return Date.now() >= (Save.data.maxT || 0) - 5 * 60 * 1000;
+  }
+  function claimDaily() {
+    var D = Save.data.daily;
+    var today = dayKey(Date.now());
+    if (D.date === today) return;
+    if (!clockOk()) { toast('Đồng hồ máy bất thường. Hãy chỉnh lại giờ.'); Sound.play('error'); return; }
+    D.streak = (D.date === dayKey(Date.now() - 864e5)) ? D.streak + 1 : 1;
+    D.date = today;
+    var g = Math.min(2 + D.streak, 9), m = 100 * Math.min(D.streak, 7);
+    Save.data.gems += g;
+    Save.data.money += m;
+    Save.write();
+    setHud();
+    Sound.play('claim');
+    toast(window.t('daily_got', { g: g, m: m }));
+    renderPanel();
+  }
+
+  // ---------- Bảng gỗ ----------
+  var PACKS = [
+    { id: 'small', gems: 50, bonus: 0 },
+    { id: 'medium', gems: 120, bonus: 10 },
+    { id: 'large', gems: 300, bonus: 20 },
+    { id: 'chest', gems: 700, bonus: 30 }
+  ];
+  var EXCH = [{ g: 5, m: 1000 }, { g: 20, m: 5000 }, { g: 50, m: 15000 }];
+
+  function itemRow(ico, title, sub, right) {
+    return '<div class="item"><div class="ico">' + ico + '</div><div class="grow"><b>' + title + '</b><small>' + sub + '</small></div>' + right + '</div>';
+  }
+
+  function panelHtml() {
+    var t = window.t, d = Save.data, s = window.__session || {};
+    if (panelName === 'staff') return '<p class="soonmsg">' + t('staff_soon') + '</p>';
+    if (panelName === 'menu') return '<p class="soonmsg">' + t('menu_soon') + '</p>';
+
+    if (panelName === 'quest') {
+      var done = d.daily.date === dayKey(Date.now());
+      var nextStreak = done ? d.daily.streak : ((d.daily.date === dayKey(Date.now() - 864e5)) ? d.daily.streak + 1 : 1);
+      var g = Math.min(2 + nextStreak, 9), m = 100 * Math.min(nextStreak, 7);
+      return itemRow('📅', t('daily_title'), t('daily_reward', { g: g, m: fmt(m) }) + '<br>' + t('streak', { n: d.daily.streak }),
+        done ? '<button class="btn mini" disabled>' + t('daily_done') + '</button>' : '<button class="btn mini primary" data-act="daily">' + t('daily_claim') + '</button>') +
+        '<p class="soonmsg">' + t('quest_more') + '</p>';
+    }
+
+    if (panelName === 'shop') {
+      var h = '<div class="subtabs">';
+      ['gems', 'exchange', 'offers'].forEach(function (k) {
+        h += '<button type="button" data-act="shoptab" data-v="' + k + '" class="' + (shopTab === k ? 'on' : '') + '">' + t('tab_' + k) + '</button>';
+      });
+      h += '</div>';
+      if (shopTab === 'gems') {
+        PACKS.forEach(function (p) {
+          h += itemRow('💎', t('pack_' + p.id), fmt(p.gems) + ' 💎' + (p.bonus ? ' · ' + t('bonus', { n: p.bonus }) : ''),
+            '<button class="btn mini" disabled>' + t('soon_btn') + '</button>');
+        });
+        h += '<p class="note2">' + t('pay_note') + '</p>';
+      } else if (shopTab === 'exchange') {
+        h += '<p class="note2">' + t('exch_hint') + '</p>';
+        EXCH.forEach(function (x, i) {
+          var ok = d.gems >= x.g;
+          h += itemRow('💰', fmt(x.m) + ' 💰', x.g + ' 💎',
+            '<button class="btn mini' + (ok ? ' primary' : '') + '" data-act="exch" data-i="' + i + '">' + t('exch_btn') + '</button>');
+        });
+      } else {
+        h += '<p class="soonmsg">' + t('offers_soon') + '</p>';
+      }
+      return h;
+    }
+
+    if (panelName === 'settings') {
+      return '<div class="row"><span>' + t('lang') + '</span><div class="seg">' +
+        '<button type="button" data-act="lang" data-v="vi" class="' + (window.LANG === 'vi' ? 'on' : '') + '">Tiếng Việt</button>' +
+        '<button type="button" data-act="lang" data-v="en" class="' + (window.LANG === 'en' ? 'on' : '') + '">English</button></div></div>' +
+        '<div class="row"><span>' + t('sound') + '</span><div class="seg">' +
+        '<button type="button" data-act="sound" data-v="1" class="' + (Sound.on ? 'on' : '') + '">' + t('on') + '</button>' +
+        '<button type="button" data-act="sound" data-v="0" class="' + (!Sound.on ? 'on' : '') + '">' + t('off') + '</button></div></div>' +
+        '<p class="note2" id="saveState">' + statusText(Save.status) + '</p>' +
+        '<button class="btn primary" type="button" data-act="savenow">' + t('save_now') + '</button>' +
+        '<button class="btn ghost" type="button" data-act="logout">' + t('logout') + '</button>' +
+        '<button class="link danger" type="button" data-act="delete">' + t('delete_acc') + '</button>';
+    }
+
+    if (panelName === 'profile') {
+      var modeTxt = t('mode_' + (s.mode === 'guest' ? 'guest' : (s.mode === 'local' ? 'local' : 'account')));
+      return '<div class="prof"><div class="bigavatar">🧑‍🍳</div><b>' + esc(d.name) + '</b><span>' + t('role') + '</span>' +
+        '<small>' + modeTxt + '</small></div>' +
+        itemRow('⭐', t('stars'), fmt(d.stars), '') +
+        '<p class="soonmsg">' + t('customize_soon') + '</p>';
+    }
+    return '';
+  }
+
+  var TITLES = { staff: 'staff_title', menu: 'menu_title', quest: 'quest_title', shop: 'shop_title', settings: 'settings_title', profile: 'profile_title' };
+
+  function renderPanel() {
+    if (!panelName) return;
+    $('panelTitle').textContent = window.t(TITLES[panelName]);
+    $('panelBody').innerHTML = panelHtml();
+  }
+
+  function setNav(tab) {
+    var bs = document.querySelectorAll('#nav button');
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-tab') === tab);
+  }
+
+  function openPanel(name) {
+    if (name === 'home') { closePanel(); return; }
+    panelName = name;
+    renderPanel();
+    $('panel').classList.remove('hidden');
+    setNav(TITLES[name] && ['staff', 'menu', 'quest', 'shop'].indexOf(name) >= 0 ? name : 'home');
+    Sound.play('click');
+  }
+  function closePanel() {
+    panelName = null;
+    $('panel').classList.add('hidden');
+    setNav('home');
+  }
+
+  function doExchange(i) {
+    var x = EXCH[i], d = Save.data;
+    if (!x) return;
+    if (d.gems < x.g) { toast(window.t('exch_no')); Sound.play('error'); return; }
+    d.gems -= x.g;
+    d.money += x.m;
+    Save.write();
+    setHud();
+    Sound.play('buy');
+    toast(window.t('exch_ok'));
+    renderPanel();
+  }
+
+  function logout(force) {
+    var s = window.__session || {};
+    if (!force && s.mode !== 'account' && !window.confirm(window.t('confirm_guest'))) return;
+    Game.snapshot();
+    Save.write();
+    try { localStorage.removeItem(SKEY); } catch (e) {}
+    var done = function () { location.reload(); };
+    if (FB.ready) { FB.auth.signOut().then(done, done); } else { done(); }
+  }
+
+  function deleteAccount() {
+    if (!window.confirm(window.t('confirm_delete'))) return;
+    var s = window.__session || {};
+    var u = FB.ready ? FB.auth.currentUser : null;
+    var finish = function () {
+      Save.wipe().then(function () {
+        try { localStorage.removeItem(SKEY); } catch (e) {}
+        location.reload();
+      });
+    };
+    if (u && s.mode !== 'local' && navigator.onLine) {
+      Save.wipe().then(function () {
+        return u.delete();
+      }).then(function () {
+        try { localStorage.removeItem(SKEY); } catch (e) {}
+        location.reload();
+      }).catch(function (e) { toast(errText(e)); });
+    } else {
+      finish();
+    }
+  }
+
+  // Một chỗ xử lý mọi nút trong bảng gỗ
+  $('panelBody').addEventListener('click', function (e) {
+    var el = e.target;
+    while (el && el !== this && !el.getAttribute('data-act')) el = el.parentNode;
+    if (!el || el === this) return;
+    var act = el.getAttribute('data-act'), v = el.getAttribute('data-v');
+    if (act === 'shoptab') { shopTab = v; renderPanel(); Sound.play('click'); }
+    else if (act === 'exch') doExchange(Number(el.getAttribute('data-i')));
+    else if (act === 'daily') claimDaily();
+    else if (act === 'lang') {
+      window.LANG = v; Save.data.settings.lang = v; Save.write();
+      applyLang(); renderPanel(); Game.relabel(); Sound.play('click');
+    } else if (act === 'sound') {
+      Sound.on = v === '1'; Save.data.settings.sound = Sound.on; Save.write();
+      renderPanel(); Sound.play('click');
+    } else if (act === 'savenow') { Game.snapshot(); Save.write(); toast(window.t('saved')); }
+    else if (act === 'logout') logout(false);
+    else if (act === 'delete') deleteAccount();
+  });
+
+  $('panelClose').addEventListener('click', closePanel);
+  $('btnProfile').addEventListener('click', function () { openPanel('profile'); });
+  $('btnSettings').addEventListener('click', function () { openPanel('settings'); });
+  $('nav').addEventListener('click', function (e) {
+    var el = e.target;
+    while (el && el !== this && !el.getAttribute('data-tab')) el = el.parentNode;
+    if (el && el !== this) openPanel(el.getAttribute('data-tab'));
+  });
+  document.querySelectorAll('[data-open]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var p = b.getAttribute('data-open').split(':');
+      shopTab = p[1] || 'gems';
+      openPanel(p[0]);
+    });
+  });
+
+  // ---------- Khởi động ----------
+  if (location.protocol.indexOf('http') === 0 && !window.Capacitor && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+  setMode('login');
+  updateNet();
+  var saved = readSession();
+  if (saved) runLoading(saved);
+})();
