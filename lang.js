@@ -25,7 +25,17 @@
       confirm_guest: 'Chơi khách mà đăng xuất sẽ không lấy lại được tiến trình này. Tiếp tục?',
       saved_local: 'Đã lưu trong máy', saved_offline: 'Đã lưu trong máy (offline)', syncing: 'Đang đồng bộ...',
       synced: 'Đã đồng bộ', sync_fail: 'Đã lưu trong máy (chưa đồng bộ được)',
-      delete_acc: 'Xóa tài khoản và dữ liệu', confirm_delete: 'Xóa vĩnh viễn tài khoản và toàn bộ tiến trình? Không thể hoàn tác.'
+      delete_acc: 'Xóa tài khoản và dữ liệu', confirm_delete: 'Xóa vĩnh viễn tài khoản và toàn bộ tiến trình? Không thể hoàn tác.',
+      quality: 'Chất lượng đồ họa', q_low: 'Thấp', q_med: 'Vừa', q_high: 'Cao', q_auto: 'Tự chọn theo máy',
+      q_hint: 'Máy bị giật thì chọn Thấp. Khi bật Tự chọn, game tự hạ mức nếu thấy giật. Khử răng cưa chỉ đổi khi vào lại game.',
+      q_detected: 'Đã chọn đồ họa {q} cho máy của bạn', q_dropped: 'Máy hơi giật, đã hạ đồ họa xuống {q}',
+      menu_dishes: 'Món ăn', menu_stock: 'Kho nguyên liệu', menu_cap: 'Mỗi loại chứa tối đa {n}. Mua Tủ kho để chứa 16.',
+      sold_n: 'Đã bán {n}', secs: 'giây', need_stove: 'Cần mua Bếp', need_pot: 'Cần mua Nồi phở',
+      dish_banhmi: 'Bánh mì', dish_xoi: 'Xôi', dish_trada: 'Trà đá', dish_pho: 'Phở bò', dish_buncha: 'Bún chả', dish_comtam: 'Cơm tấm',
+      ing_bread: 'Ổ bánh mì', ing_rice: 'Gạo', ing_meat: 'Thịt', ing_veg: 'Rau', ing_noodle: 'Bún phở', ing_tea: 'Trà',
+      item_fridge: 'Tủ kho', market: 'Nhập hàng',
+      hint_pick: '👉 Lại gần bếp để lấy món đã nấu', hint_serve: '👉 Bưng món tới đúng bàn khách gọi',
+      hint_restock: '👉 Hết nguyên liệu! Ra vỉa hè, đứng lên ô Nhập hàng', rescue: 'Bà Tư gửi ít gạo và trà giúp con!'
     },
     en: {
       nav_home: 'Shop', nav_staff: 'Staff', nav_menu: 'Menu', nav_quest: 'Quests', nav_shop: 'Store',
@@ -51,7 +61,17 @@
       confirm_guest: 'Logging out as a guest will lose this progress. Continue?',
       saved_local: 'Saved on device', saved_offline: 'Saved on device (offline)', syncing: 'Syncing...',
       synced: 'Synced', sync_fail: 'Saved on device (sync failed)',
-      delete_acc: 'Delete account and data', confirm_delete: 'Permanently delete your account and all progress? This cannot be undone.'
+      delete_acc: 'Delete account and data', confirm_delete: 'Permanently delete your account and all progress? This cannot be undone.',
+      quality: 'Graphics quality', q_low: 'Low', q_med: 'Medium', q_high: 'High', q_auto: 'Auto by device',
+      q_hint: 'If the game lags, choose Low. With Auto on, the game lowers the level when it detects lag. Anti-aliasing changes after you reopen the game.',
+      q_detected: 'Graphics set to {q} for your device', q_dropped: 'Game was laggy, graphics lowered to {q}',
+      menu_dishes: 'Dishes', menu_stock: 'Ingredient storage', menu_cap: 'Each item holds up to {n}. Buy the Storage Fridge to hold 16.',
+      sold_n: 'Sold {n}', secs: 's', need_stove: 'Needs the Stove', need_pot: 'Needs the Pho pot',
+      dish_banhmi: 'Banh mi', dish_xoi: 'Sticky rice', dish_trada: 'Iced tea', dish_pho: 'Beef pho', dish_buncha: 'Bun cha', dish_comtam: 'Broken rice',
+      ing_bread: 'Baguette', ing_rice: 'Rice', ing_meat: 'Meat', ing_veg: 'Greens', ing_noodle: 'Noodles', ing_tea: 'Tea',
+      item_fridge: 'Storage fridge', market: 'Restock',
+      hint_pick: '👉 Walk up to the stove to pick up cooked dishes', hint_serve: '👉 Carry the dish to the table that ordered it',
+      hint_restock: '👉 Out of ingredients! Go to the sidewalk and stand on Restock', rescue: 'Grandma Tu sent some rice and tea to help!'
     }
   };
 

@@ -325,3 +325,29 @@ input:focus{border-color:var(--orange)}
 }
 .lbl.float.neg{color:#ffb0a2}
 @keyframes floatup{from{opacity:1;margin-top:0}to{opacity:0;margin-top:-56px}}
+
+
+/* =====================================================================
+   Giai đoạn 3: gọi món, bưng, kho, gợi ý
+   ===================================================================== */
+#hint{
+  position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 76px);transform:translateX(-50%);z-index:12;
+  max-width:88vw;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.96);border:3px solid var(--orange);
+  color:#7a3a00;font-size:14px;font-weight:800;text-align:center;pointer-events:none;box-shadow:0 3px 0 #c25b00;
+}
+.lbl.bubble.rdy{font-size:20px;padding:0 6px;border-radius:14px;background:rgba(255,255,255,.94);border:2px solid #ffb02e}
+.lbl.bubble .em{display:block;text-align:center;line-height:1.1}
+.lbl.bubble .pb{display:block;width:38px;height:6px;margin:2px auto 0;border-radius:4px;background:rgba(0,0,0,.35);overflow:hidden}
+.lbl.bubble .pb b{display:block;height:100%;width:100%;background:#4fd36a}
+.lbl.bubble .pb b.mid{background:#ffc13d}
+.lbl.bubble .pb b.low{background:#ff5a4a}
+.lbl.bubble.short{filter:drop-shadow(0 0 5px #ff3b2f)}
+.lbl.spot.mk .sc{font-size:14px;-webkit-text-stroke:3px #7a4a00}
+.lbl.spot.mk .sc .z{color:#ff9a8a}
+.sec{margin:12px 4px 2px;color:var(--gold);font-weight:800;font-size:15px}
+.item.lock{opacity:.6}
+.item .price{flex:none;display:block;font-size:15px;color:#a35a00}
+.item .tag{flex:none;font-size:12px;font-weight:700;color:#8a4a10}
+.bar2{display:block;height:8px;margin-top:4px;border-radius:5px;background:rgba(0,0,0,.18);overflow:hidden}
+.bar2 b{display:block;height:100%;background:#4fd36a}
+.bar2 b.z{background:#ff5a4a}

@@ -226,7 +226,18 @@
     setInterval(setHud, 800);
     Save.onStatus = function () { var el = $('saveState'); if (el) el.textContent = statusText(Save.status); };
     Save.setStatus(navigator.onLine ? 'saved_local' : 'saved_offline');
+    var firstQ = false;
+    if (['low', 'med', 'high'].indexOf(st.q) < 0) {
+      st.q = Perf.detect().level; st.qAuto = true; firstQ = true; Save.write();
+    }
+    Game.onQuality = function (lv) {
+      Save.data.settings.q = lv; Save.write();
+      toast(window.t('q_dropped', { q: window.t('q_' + lv) }));
+      if (panelName === 'settings') renderPanel();
+    };
+    Game.notify = toast;
     Game.start(Save.data);
+    if (firstQ) toast(window.t('q_detected', { q: window.t('q_' + st.q) }));
     Save.start(function () { Game.snapshot(); });
     if (Save.tampered) toast('Phát hiện bản lưu bị sửa, đã dùng bản sao lưu.');
   }
@@ -270,10 +281,39 @@
     return '<div class="item"><div class="ico">' + ico + '</div><div class="grow"><b>' + title + '</b><small>' + sub + '</small></div>' + right + '</div>';
   }
 
+  function menuHtml() {
+    var t = window.t, d = Save.data, cap = Game.cap(), h = '<p class="sec">' + t('menu_dishes') + '</p>';
+    Game.dishes.forEach(function (x) {
+      var open = Game.unlocked(x), need = '';
+      for (var k in x.need) need += Game.ings[k].icon + x.need[k] + ' ';
+      h += '<div class="item' + (open ? '' : ' lock') + '"><div class="ico">' + x.icon + '</div><div class="grow"><b>' + t('dish_' + x.id) + '</b>' +
+        '<small>' + need + '· ⏱ ' + x.time + ' ' + t('secs') + (open ? ' · ' + t('sold_n', { n: fmt((d.sold || {})[x.id] || 0) }) : '') + '</small></div>' +
+        (open ? '<b class="price">💰 ' + x.price + '</b>' : '<span class="tag">🔒 ' + t('need_' + x.st) + '</span>') + '</div>';
+    });
+    h += '<p class="sec">' + t('menu_stock') + '</p>';
+    Game.ingIds.forEach(function (k) {
+      var n = (d.inv || {})[k] || 0, pc = Math.min(100, Math.round(n / cap * 100));
+      h += itemRow(Game.ings[k].icon, t('ing_' + k), '<i class="bar2"><b class="' + (n ? '' : 'z') + '" style="width:' + pc + '%"></b></i>', '<b class="price">' + n + '/' + cap + '</b>');
+    });
+    return h + '<p class="note2">' + t('menu_cap', { n: 6 }) + '</p>';
+  }
+
+  function qualityHtml() {
+    var t = window.t, st = Save.data.settings;
+    var seg = ['low', 'med', 'high'].map(function (k) {
+      return '<button type="button" data-act="quality" data-v="' + k + '" class="' + (st.q === k ? 'on' : '') + '">' + t('q_' + k) + '</button>';
+    }).join('');
+    return '<div class="row"><span>' + t('quality') + '</span><div class="seg">' + seg + '</div></div>' +
+      '<div class="row"><span>' + t('q_auto') + '</span><div class="seg">' +
+      '<button type="button" data-act="qauto" data-v="1" class="' + (st.qAuto ? 'on' : '') + '">' + t('on') + '</button>' +
+      '<button type="button" data-act="qauto" data-v="0" class="' + (!st.qAuto ? 'on' : '') + '">' + t('off') + '</button></div></div>' +
+      '<p class="note2">' + t('q_hint') + '</p>';
+  }
+
   function panelHtml() {
     var t = window.t, d = Save.data, s = window.__session || {};
     if (panelName === 'staff') return '<p class="soonmsg">' + t('staff_soon') + '</p>';
-    if (panelName === 'menu') return '<p class="soonmsg">' + t('menu_soon') + '</p>';
+    if (panelName === 'menu') return menuHtml();
 
     if (panelName === 'quest') {
       var done = d.daily.date === dayKey(Date.now());
@@ -316,6 +356,7 @@
         '<div class="row"><span>' + t('sound') + '</span><div class="seg">' +
         '<button type="button" data-act="sound" data-v="1" class="' + (Sound.on ? 'on' : '') + '">' + t('on') + '</button>' +
         '<button type="button" data-act="sound" data-v="0" class="' + (!Sound.on ? 'on' : '') + '">' + t('off') + '</button></div></div>' +
+        qualityHtml() +
         '<p class="note2" id="saveState">' + statusText(Save.status) + '</p>' +
         '<button class="btn primary" type="button" data-act="savenow">' + t('save_now') + '</button>' +
         '<button class="btn ghost" type="button" data-act="logout">' + t('logout') + '</button>' +
@@ -419,6 +460,15 @@
     } else if (act === 'sound') {
       Sound.on = v === '1'; Save.data.settings.sound = Sound.on; Save.write();
       renderPanel(); Sound.play('click');
+    } else if (act === 'quality') {
+      Save.data.settings.q = v; Save.data.settings.qAuto = false;
+      Game.setAuto(false); Game.setQuality(v); Save.write();
+      renderPanel(); Sound.play('click');
+    } else if (act === 'qauto') {
+      var on = v === '1';
+      Save.data.settings.qAuto = on; Game.setAuto(on);
+      if (on) { var det = Perf.detect(); Save.data.settings.q = det.level; Game.setQuality(det.level); }
+      Save.write(); renderPanel(); Sound.play('click');
     } else if (act === 'savenow') { Game.snapshot(); Save.write(); toast(window.t('saved')); }
     else if (act === 'logout') logout(false);
     else if (act === 'delete') deleteAccount();

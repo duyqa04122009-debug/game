@@ -1,10 +1,24 @@
-QUAN VIET TYCOON - BAN 3D (GIAI DOAN 2.5)
+QUAN VIET TYCOON - GIAI DOAN 3 (+ TOI UU HIEU NANG)
 
 CACH CAP NHAT (da co ban cu tren GitHub):
 1) Giai nen zip. Vao repo GitHub > Add file > Upload files > chon TAT CA file vua giai nen
    (KHONG chon firebase-config.js neu ban da dien Firebase, de giu file cu cua ban).
-2) Vao repo, xoa file phaser.min.js (khong con dung nua): mo file > bieu tuong thung rac > Commit.
-3) Doi 1-2 phut. Mo link game. Neu van thay ban cu: dong han trang roi mo lai.
-4) Quy tac Firestore khong doi so voi ban truoc, khong can dan lai.
+   Co 1 file MOI: perf.js.
+2) QUAN TRONG: vao Firebase > Firestore Database > Rules, xoa het noi dung cu, dan noi dung file
+   firestore.rules moi vao, bam Publish. (Ban nay them 2 truong luu: kho va so mon da ban.
+   Khong dan lai thi game van choi duoc nhung khong dong bo len may chu.)
+3) Doi 1-2 phut. Mo link game, dong han trang roi mo lai (de lay file moi).
 
-DIEU KHIEN: joystick o goc trai duoi. Dung len o sang de mua do. Ban, bep, quay, ghe la vat can that.
+DO HOA: Cai dat (goc phai tren) > Chat luong do hoa: Thap / Vua / Cao.
+- Lan dau vao game, game tu nhan biet may va chon muc phu hop.
+- Bat "Tu chon theo may": neu thay giat, game tu ha 1 muc.
+- May yeu: chon Thap (tat bong do, giam do phan giai, gioi han 30 khung/giay).
+
+CACH CHOI GIAI DOAN 3:
+1) Khach ngoi vao ban, hien bieu tuong mon va thanh kien nhan.
+2) Bep / noi tu nau theo don (vong tron tien do). Mon xong hien tren bep.
+3) Dung gan bep de lay mon (toi da 3), bung toi dung ban khach goi.
+4) Khach an xong tra tien: dong xu bay vao nguoi ban. Phuc vu nhanh duoc them sao.
+5) Het nguyen lieu: ra via he, dung len o Nhap hang (xanh la). Mua Tu kho de chua 16 moi loai.
+   Neu het sach ca tien lan hang, ba Tu se gui it gao va tra.
+Bang Thuc don (thanh duoi) xem mon, gia, thoi gian nau va kho nguyen lieu.

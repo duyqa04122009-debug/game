@@ -8,11 +8,13 @@ service cloud.firestore {
 
     function validSave() {
       let d = request.resource.data;
-      return d.keys().hasOnly(['v','name','money','gems','stars','pos','bought','settings','daily','maxT','t','sum'])
+      return d.keys().hasOnly(['v','name','money','gems','stars','pos','bought','settings','daily','inv','sold','maxT','t','sum'])
         && d.name is string && d.name.size() <= 24
         && d.money is number && d.money >= 0 && d.money <= 1000000000
         && d.gems is number && d.gems >= 0 && d.gems <= 1000000
-        && d.stars is number && d.stars >= 0 && d.stars <= 100000;
+        && d.stars is number && d.stars >= 0 && d.stars <= 100000
+        && (!('inv' in d) || d.inv is map)
+        && (!('sold' in d) || d.sold is map);
     }
 
     match /users/{uid} {
