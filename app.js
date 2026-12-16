@@ -309,6 +309,18 @@
     return h + '<p class="note2">' + t('menu_cap', { n: 6 }) + '</p>';
   }
 
+  function staffHtml() {
+    var t = window.t, h = '<p class="note2">' + t('staff_hint') + '</p>';
+    Game.roles.forEach(function (r) {
+      var i = Game.staffInfo(r.id), open = i.lv > 0;
+      var sub = t('eff_' + r.id) + (open ? ' · ' + t('staff_wage', { n: i.wage }) : (i.reqOk ? '' : ' · ' + t('staff_req', { x: t('item_' + r.req) })));
+      h += '<div class="item' + (open ? '' : ' lock') + '"><div class="ico">' + Icons.html('staff', 38) + '</div><div class="grow"><b>' + t('role_' + r.id) + '</b>' +
+        '<small>' + sub + '</small>' + (open ? '<i class="bar2"><b style="width:' + i.stamina + '%"></b></i>' : '') + '</div>' +
+        (open ? '<b class="price">' + t('staff_lv', { n: i.lv }) + '</b>' : '<span class="tag">💰 ' + fmt(r.base) + '</span>') + '</div>';
+    });
+    return h;
+  }
+
   function qualityHtml() {
     var t = window.t, st = Save.data.settings;
     var seg = ['low', 'med', 'high'].map(function (k) {
@@ -323,7 +335,7 @@
 
   function panelHtml() {
     var t = window.t, d = Save.data, s = window.__session || {};
-    if (panelName === 'staff') return '<p class="soonmsg">' + t('staff_soon') + '</p>';
+    if (panelName === 'staff') return staffHtml();
     if (panelName === 'menu') return menuHtml();
 
     if (panelName === 'quest') {

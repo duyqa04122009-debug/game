@@ -1,26 +1,19 @@
-QUAN VIET TYCOON - GIAI DOAN 3b: MON AN 3D, BUNG TREN TAY, ICON VE TAY, DAT TEN QUAN
+QUAN VIET TYCOON - GIAI DOAN 4: NHAN VIEN TU DONG + JOYSTICK THA NOI
 
 CACH CAP NHAT (da co ban cu tren GitHub):
 1) Giai nen zip. Vao repo GitHub > Add file > Upload files > chon TAT CA file vua giai nen
-   (KHONG chon firebase-config.js neu ban da dien Firebase).
-   File MOI: icons.js
-2) Firebase > Firestore Database > Rules: dan lai noi dung file firestore.rules moi > Publish
-   (them truong "ten quan").
+   (KHONG chon firebase-config.js neu ban da dien Firebase; khong chon thu muc icons/ neu ban da bo anh vao).
+2) Firebase > Firestore Database > Rules: dan lai noi dung firestore.rules moi > Publish (them truong "nhan vien").
 3) Doi 1-2 phut, dong han trang roi mo lai.
 
-CO GI MOI:
-- Mon an la vat the 3D that: banh mi, xoi, tra da, pho, bun cha, com tam.
-- Mon nau xong hien tren BAN RA MON nho dat truoc bep va noi. Dung gan ban do de lay.
-- Nhan vat gio tay buong mon, mon hien len tay (toi da 3 mon xep chong).
-- Khach an thi mon nam tren ban an.
-- Icon tu ve (mon, nguyen lieu, tien, kim cuong, thanh duoi) thay cho emoji.
-- Dat ten quan: lan dau vao game se hien bang Ho so de dat ten. Doi lai bat cu luc nao:
-  bam hinh avatar goc trai tren > Ten quan. Ten hien tren bien hieu (sau khi mua Bien hieu).
+JOYSTICK: cham BAT KY DAU tren man choi, joystick hien ngay duoi ngon tay; tha tay thi mo di va ve cho cu.
 
-DUNG ICON CUA RIENG BAN:
-Ve anh PNG vuong (nen 128x128, nen trong suot), dat dung ten roi bo vao thu muc icons/ tren GitHub
-(Add file > Upload files, nho co thu muc icons/ trong duong dan). Game tu dung anh cua ban.
-Ten icon: banhmi xoi trada pho buncha comtam bread rice meat veg noodle tea coin gem star
-          home staff menu quest shop
-Vi du: icons/pho.png
-Muon sua hinh co san: mo icons.js, moi icon la mot dong.
+NHAN VIEN: dung len o XANH DUONG o khu nhan vien (day phia sau quan) de thue; dung lai o do de nang cap (toi da cap 5).
+Ô moi hien ra theo thu tu khi ban da mua du do can thiet. Bang "Nhan vien" (thanh duoi) xem chi so.
+- Phuc vu: tu lay mon o ban ra mon va bung dung ban khach goi.
+- Dau bep phu: nau nhanh hon 35% moi cap.
+- Don ban: khach an xong de lai chen bat, ban bi "ban" den khi duoc don (ban tu don cung duoc: lai gan ban).
+- Thu ngan (can quay thu ngan): tien bay vao quay, thu them 5% moi cap.
+- Le tan (can bien hieu): khach kien nhan hon 15% va vao nhanh hon moi cap.
+- Shipper: nhan don online, bep nau, shipper mang di giao roi ve mang tien va sao.
+Nhan vien co suc ben: lam nhieu thi met, tu ve cho nghi roi lam lai. Luong tru moi phut (khong bao gio lam tien am).

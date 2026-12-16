@@ -377,6 +377,11 @@
       add(rb(0.36, 0.11, 0.13, 0.05, 0xe0a850), 0, 0.1, 0, 0.12);
       add(rb(0.32, 0.03, 0.11, 0.01, 0x5fbf4a), 0, 0.16, 0, 0.12);
       add(rb(0.3, 0.03, 0.08, 0.01, 0xc4553a), 0.01, 0.185, 0, 0.12);
+    } else if (id === 'dirty') {
+      plate();
+      add(cyl(0.12, 0.08, 0.07, 0xf3ede0, 12), -0.04, 0.065, 0.02);
+      add(cyl(0.012, 0.012, 0.3, 0xb8814c, 5), 0.1, 0.05, -0.04, 1.3);
+      add(cyl(0.012, 0.012, 0.3, 0xb8814c, 5), 0.13, 0.05, 0.0, 1.35);
     } else if (id === 'xoi') {
       bowl(0xfff6dc, 0xe8453c);
       p = sph(0.15, 0xfffaf0); p.scale.set(1, 0.62, 1); add(p, 0, 0.13, 0);
@@ -446,18 +451,20 @@
     S = {
       stage: stage, labels: labels, renderer: renderer, scene: scene, camera: camera, data: data,
       bought: data.bought, obstacles: [], seats: [], customers: [], spots: {}, placed: {}, lanterns: [], flames: [],
-      particles: [], pops: [], st: {}, tickets: [], carry: [], carryKey: null, coins: [], coinSnd: 0, pick: 0, mk: null, hintKey: null,
+      particles: [], pops: [], staff: {}, hpads: {}, wageT: 0, st: {}, tickets: [], carry: [], carryKey: null, coins: [], coinSnd: 0, pick: 0, mk: null, hintKey: null,
       sun: sun, qLevel: qlv, q: Q0, auto: !!(data.settings && data.settings.qAuto), fps: 0, fpsN: 0, fpsT: 0, warm: 2, hintT: 0, rescueT: 0,
       t: 0, spawnT: 2, W: 1, H: 1, camT: new THREE.Vector3(6, 0, 6), v3: new THREE.Vector3()
     };
     Game.S = S;
 
     if (!data.sold) data.sold = {};
+    if (!data.staff) data.staff = {};
     if (!data.inv) data.inv = { bread: 6, rice: 6, meat: 6, veg: 6, noodle: 4, tea: 6 };
     buildWorld();
     ITEMS.forEach(function (it) { if (S.bought[it.id]) placeItem(it.id, false); });
     refreshSign();
     buildMarket();
+    ROLES.forEach(function (r) { if (lvl(r.id) > 0) addStaff(r.id); });
 
     // Chủ quán
     var pos = data.pos || { c: 6, r: 6 };
@@ -938,7 +945,7 @@
   function initStation(id) {
     if (S.st[id]) return;
     var it = DEF[id];
-    var st = { id: id, cooking: null, ready: [], rkey: '', ring: mkLabel('ring', '') };
+    var st = { id: id, claim: {}, cooking: null, ready: [], rkey: '', ring: mkLabel('ring', '') };
     st.ring.style.display = 'none';
     // bàn nhỏ để món ra, đặt phía trước bếp
     var pg = new THREE.Group();
@@ -959,11 +966,12 @@
       var st = S.st[id], it = DEF[id];
       if (st.cooking) {
         var ck = st.cooking;
-        ck.t += dt;
+        ck.t += dt * cookFactor();
         if (ck.t >= ck.dish.time) {
           st.ready.push(ck.dish.id);
           var ti = S.tickets.indexOf(ck.tk);
           if (ti >= 0) S.tickets.splice(ti, 1);
+          if (ck.tk.online) { st.claim[ck.dish.id] = (st.claim[ck.dish.id] || 0) + 1; ck.tk.done = true; }
           st.cooking = null;
           floatText(st.px, 1.5, st.pz, '✔', '');
           if (window.Sound) Sound.play('click');
@@ -1026,14 +1034,28 @@
     S.pick -= dt;
     if (S.pick <= 0 && S.carry.length < 3) {
       for (var id in S.st) {
-        var st = S.st[id], it = DEF[id];
-        if (st.ready.length && dist2(pp, st.px, st.pz) < 1.35 * 1.35) {
-          S.carry.push(st.ready.shift());
-          S.pick = 0.25;
-          if (window.Sound) Sound.play('click');
-          break;
-        }
+        var st = S.st[id];
+        if (!st.ready.length || dist2(pp, st.px, st.pz) >= 1.35 * 1.35) continue;
+        var ri = -1;
+        for (var q = 0; q < st.ready.length; q++) if (availReady(st, st.ready[q]) > 0) { ri = q; break; }
+        if (ri < 0) continue;
+        S.carry.push(st.ready.splice(ri, 1)[0]);
+        S.pick = 0.25;
+        if (window.Sound) Sound.play('click');
+        break;
       }
+    }
+    // dọn bàn bẩn khi đứng gần
+    for (i = 0; i < S.seats.length; i++) {
+      var sd = S.seats[i];
+      if (!sd.dirty || sd.claimed) continue;
+      sd.dirtyT = (sd.dirtyT || 0) + dt;
+      if (sd.dirtyT >= 60) { cleanSeat(sd); continue; }
+      var tb1 = DEF[sd.table];
+      if (dist2(pp, tb1.x, tb1.z) < 1.6 * 1.6) {
+        sd.cleanT = (sd.cleanT || 0) + dt;
+        if (sd.cleanT >= 0.5) cleanSeat(sd);
+      } else sd.cleanT = 0;
     }
     if (S.carry.length) {
       for (i = 0; i < S.customers.length; i++) {
@@ -1069,8 +1091,14 @@
       S.coins.push({ m: m, t: -i * 0.08, v: per + (i === 0 ? rest : 0), x0: x, z0: z, ox: (Math.random() - 0.5) * 0.9, oz: (Math.random() - 0.5) * 0.9 });
     }
   }
+  function coinTarget() {
+    var c = DEF.counter;
+    if (S.staff.cashier && c) return { x: c.x, y: 1.0, z: c.z };
+    var p = S.pl.position;
+    return { x: p.x, y: 1.1, z: p.z };
+  }
   function updateCoins(dt) {
-    var pp = S.pl.position;
+    var pp = coinTarget();
     for (var i = S.coins.length - 1; i >= 0; i--) {
       var c = S.coins[i];
       c.t += dt;
@@ -1082,7 +1110,7 @@
       } else {
         var u = Math.min(1, (c.t - 0.4) / 0.45); u = u * u;
         var sx = c.x0 + c.ox, sz = c.z0 + c.oz;
-        c.m.position.set(sx + (pp.x - sx) * u, 2.4 - 1.3 * u, sz + (pp.z - sz) * u);
+        c.m.position.set(sx + (pp.x - sx) * u, 2.4 + (pp.y - 2.4) * u, sz + (pp.z - sz) * u);
       }
       c.m.rotation.y += dt * 12;
       if (c.t >= 0.85) {
@@ -1111,6 +1139,7 @@
       if (S.carry.length) key = 'hint_serve';
       else if (anyReady) key = 'hint_pick';
       else if (none) key = 'hint_restock';
+      else if (!S.staff.cleaner && S.seats.some(function (q) { return q.dirty; })) key = 'hint_clean';
       stuck = none && !anyReady && !S.carry.length && !S.tickets.length && S.data.money < 2;
     }
     if (key !== S.hintKey) {
@@ -1135,7 +1164,7 @@
   // ---------- Khách ----------
   function freeSeats() {
     var out = [];
-    for (var i = 0; i < S.seats.length; i++) if (!S.seats[i].taken) out.push(S.seats[i]);
+    for (var i = 0; i < S.seats.length; i++) if (!S.seats[i].taken && !S.seats[i].dirty) out.push(S.seats[i]);
     return out;
   }
   function spawnCustomer() {
@@ -1150,7 +1179,7 @@
     var cz = seat.z + 1.2;
     S.customers.push({
       g: g, x: sx, z: sz, seat: seat, state: 'in', i: 0, ph: Math.random() * 6, timer: 0, bubble: null, pb: null,
-      dish: null, tk: null, food: null, pat: 0, patMax: 55, served: 0, pbw: -1, shFlag: false,
+      dish: null, tk: null, food: null, assigned: null, pat: 0, patMax: Math.round(55 * hostPat()), served: 0, pbw: -1, shFlag: false,
       path: [{ x: LANE, z: 10.3 }, { x: LANE, z: cz }, { x: seat.x, z: cz }, { x: seat.x, z: seat.z }]
     });
   }
@@ -1222,8 +1251,12 @@
   }
   function finishEat(cu) {
     var d = DD[cu.dish];
-    var amt = Math.round(d.price * (0.85 + 0.3 * cu.served) * (S.bought.counter ? 1.15 : 1));
+    var amt = Math.round(d.price * (0.85 + 0.3 * cu.served) * (S.bought.counter ? 1.15 : 1) * (1 + 0.05 * lvl('cashier')));
     S.data.sold[cu.dish] = (S.data.sold[cu.dish] || 0) + 1;
+    if (cu.food) {
+      var df = makeFood('dirty'); df.position.copy(cu.food.position); df.rotation.y = cu.food.rotation.y;
+      S.scene.add(df); cu.seat.dirty = true; cu.seat.dirtyG = df; cu.seat.claimed = false; cu.seat.cleanT = 0;
+    }
     floatText(cu.x, 2.1, cu.z, '+' + amt, 'pos');
     spawnCoins(cu.x, cu.z, amt);
     if (cu.served > 0.4) {
@@ -1237,7 +1270,7 @@
     var can = S.bought.stove && S.seats.length > 0 && S.customers.length < MAX_CUSTOMERS && freeSeats().length > 0 && cookable().length > 0;
     if (can) {
       S.spawnT -= dt;
-      if (S.spawnT <= 0) { spawnCustomer(); S.spawnT = 5.5 + Math.random() * 3.5; }
+      if (S.spawnT <= 0) { spawnCustomer(); S.spawnT = (5.5 + Math.random() * 3.5) / (1 + 0.1 * lvl('host')); }
     }
     for (var i = S.customers.length - 1; i >= 0; i--) {
       var cu = S.customers[i];
@@ -1296,6 +1329,352 @@
     }
   }
 
+  // ---------- Nhân viên (Giai đoạn 4) ----------
+  var ROLES = [
+    { id: 'waiter',  base: 300, req: 'table2',  look: { shirt: 0x2f8f83, pants: 0x2b3252, apron: true } },
+    { id: 'cook',    base: 450, req: 'stove',   look: { shirt: 0xffffff, pants: 0x3a3d4a, apron: true, hat: 'mucoi', hatc: 0xffffff } },
+    { id: 'cleaner', base: 350, req: 'table2',  look: { shirt: 0x8a9a55, pants: 0x3a3d4a, hat: 'straw', hatc: 0xe8d28a } },
+    { id: 'cashier', base: 600, req: 'counter', look: { shirt: 0xf5b82e, pants: 0x2b3252 } },
+    { id: 'host',    base: 700, req: 'sign',    look: { shirt: 0xc92d24, pants: 0x1f1f2e, hat: 'nonla', hatc: 0xf7bcd3 } },
+    { id: 'shipper', base: 900, req: 'pot',     look: { shirt: 0x4a86e8, pants: 0x2b3252, pack: 0xe8453c } }
+  ];
+  var ROLE_X = { waiter: 2.6, cook: 3.9, cleaner: 5.2, cashier: 8.3, host: 9.5, shipper: 10.7 };
+  var HOME = { waiter: { x: 9.6, z: 4.0 }, cook: { x: 2.7, z: 3.3 }, cleaner: { x: 9.0, z: 4.0 },
+    cashier: { x: 1.95, z: 7.0 }, host: { x: 7.7, z: 8.4 }, shipper: { x: 10.2, z: 4.0 } };
+  var ST_Z = 8.2, MAX_LV = 5;
+  function roleOf(id) { for (var i = 0; i < ROLES.length; i++) if (ROLES[i].id === id) return ROLES[i]; return null; }
+  function lvl(id) { return (S && S.data && S.data.staff && S.data.staff[id]) || 0; }
+  function hireCost(id) { var r = roleOf(id), L = lvl(id); return L === 0 ? r.base : Math.round(r.base * 1.5 * L); }
+  function wageOf(id) { return 3 * lvl(id); }
+  function cookFactor() { return 1 + 0.35 * lvl('cook'); }
+  function hostPat() { return 1 + 0.15 * lvl('host'); }
+
+  function availReady(st, d) {
+    var n = 0;
+    for (var i = 0; i < st.ready.length; i++) if (st.ready[i] === d) n++;
+    return n - (st.claim[d] || 0);
+  }
+  function waitingNeed(d) {
+    var n = 0;
+    for (var i = 0; i < S.customers.length; i++) if (S.customers[i].state === 'wait' && S.customers[i].dish === d) n++;
+    return n;
+  }
+  function tableNode(id) { var tb = DEF[id]; return { x: tb.x, z: tb.z < 4 ? 3.6 : 4.4 }; }
+  function pickNode(st) { return { x: st.px + 0.75, z: st.pz }; }
+  function near(a, b) { return Math.abs(a.x - b.x) < 0.06 && Math.abs(a.z - b.z) < 0.06; }
+  // Lối đi: lên hành lang z = 4, chạy dọc hành lang, rẽ vào điểm đến
+  function mkRoute(a, b) {
+    var pts = [{ x: a.x, z: 4.0 }, { x: b.x, z: 4.0 }, { x: b.x, z: b.z }], out = [], prev = { x: a.x, z: a.z };
+    pts.forEach(function (p) { if (!near(prev, p)) { out.push(p); prev = p; } });
+    return out;
+  }
+  function addStaff(id) {
+    if (S.staff[id]) return;
+    var r = roleOf(id), h = HOME[id];
+    var g = makeChar(r.look);
+    g.position.set(h.x, 0, h.z);
+    if (id === 'cashier' || id === 'host') g.rotation.y = id === 'cashier' ? -Math.PI / 2 : Math.PI;
+    S.scene.add(g);
+    var cg = new THREE.Group(); cg.position.set(0, 0.62, 0.38); g.add(cg);
+    S.staff[id] = { id: id, g: g, cg: cg, x: h.x, z: h.z, home: h, path: [], job: null, state: null, carry: null,
+      stamina: 100, rest: false, ph: 0, away: 0, amt: 0, nextShip: S.t + 12 };
+  }
+  function setCarry(s, d) {
+    while (s.cg.children.length) s.cg.remove(s.cg.children[0]);
+    s.carry = d;
+    if (d) { var f = makeFood(d); f.scale.setScalar(1.25); s.cg.add(f); }
+  }
+  function stepPath(s, dt, spd) {
+    if (!s.path.length) { setPose(s.g, 'idle', 0); return true; }
+    var tg = s.path[0], dx = tg.x - s.x, dz = tg.z - s.z, d = Math.sqrt(dx * dx + dz * dz), st = spd * dt;
+    if (d <= st) { s.x = tg.x; s.z = tg.z; s.path.shift(); }
+    else { s.x += dx / d * st; s.z += dz / d * st; faceTo(s.g, dx, dz, 0.25); }
+    s.g.position.x = s.x; s.g.position.z = s.z;
+    s.ph += dt * 9;
+    setPose(s.g, 'walk', s.ph);
+    return !s.path.length;
+  }
+  function goHome(s, dt, spd) {
+    if (!s.path.length && !near({ x: s.x, z: s.z }, s.home)) s.path = mkRoute({ x: s.x, z: s.z }, s.home);
+    if (stepPath(s, dt, spd) && s.g.rotation) faceTo(s.g, 0, 1, 0.1);
+  }
+  function findWaiting(d) {
+    for (var i = 0; i < S.customers.length; i++) {
+      var c = S.customers[i];
+      if (c.state === 'wait' && c.dish === d) return c;
+    }
+    return null;
+  }
+
+  function waiterAI(s, dt) {
+    var L = lvl('waiter'), spd = 2.3 * (1 + 0.18 * (L - 1)), j = s.job, id;
+    if (!j) {
+      if (!s.rest) {
+        for (var i = 0; i < S.customers.length && !j; i++) {
+          var c = S.customers[i];
+          if (c.state !== 'wait' || c.assigned) continue;
+          for (id in S.st) {
+            var st = S.st[id];
+            if (availReady(st, c.dish) > 0) {
+              st.claim[c.dish] = (st.claim[c.dish] || 0) + 1;
+              c.assigned = s;
+              j = s.job = { c: c, st: st, d: c.dish, stage: 0 };
+              s.path = mkRoute({ x: s.x, z: s.z }, pickNode(st));
+              break;
+            }
+          }
+        }
+      }
+      if (!j) { goHome(s, dt, spd); return; }
+    }
+    if (!stepPath(s, dt, spd)) return;
+    if (j.stage === 0) {
+      var ix = j.st.ready.indexOf(j.d);
+      if (j.st.claim[j.d] > 0) j.st.claim[j.d]--;
+      if (ix < 0) { j.c.assigned = null; s.job = null; return; }
+      j.st.ready.splice(ix, 1);
+      setCarry(s, j.d);
+      j.stage = 1;
+      s.path = mkRoute({ x: s.x, z: s.z }, tableNode(j.c.seat.table));
+    } else {
+      var cu = (j.c.state === 'wait' && j.c.dish === j.d) ? j.c : findWaiting(j.d);
+      if (cu) serve(cu);
+      j.c.assigned = null;
+      setCarry(s, null);
+      s.job = null;
+    }
+  }
+
+  function cleanSeat(seat) {
+    if (seat.dirtyG) { S.scene.remove(seat.dirtyG); seat.dirtyG = null; }
+    seat.dirty = false; seat.claimed = false; seat.cleanT = 0; seat.dirtyT = 0;
+    var tb = DEF[seat.table];
+    floatText(tb.x, 1.4, tb.z, '✨', 'pos');
+    if (window.Sound) Sound.play('click');
+  }
+  function cleanerAI(s, dt) {
+    var L = lvl('cleaner'), k = 1 + 0.18 * (L - 1), spd = 2.0 * k, j = s.job;
+    if (!j) {
+      if (!s.rest) {
+        for (var i = 0; i < S.seats.length; i++) {
+          var seat = S.seats[i];
+          if (seat.dirty && !seat.claimed) {
+            seat.claimed = true;
+            j = s.job = { seat: seat, stage: 0, t: 0 };
+            s.path = mkRoute({ x: s.x, z: s.z }, tableNode(seat.table));
+            break;
+          }
+        }
+      }
+      if (!j) { goHome(s, dt, spd); return; }
+    }
+    if (j.stage === 0) {
+      if (!stepPath(s, dt, spd)) return;
+      j.stage = 1; j.t = 1.3 / k;
+    }
+    j.t -= dt;
+    var u = s.g.userData;
+    u.armR.rotation.x = -1.0 + Math.sin(S.t * 14) * 0.4; u.armL.rotation.x = -0.5;
+    if (j.t <= 0) { cleanSeat(j.seat); s.job = null; }
+  }
+
+  function shipperAI(s, dt) {
+    var L = lvl('shipper'), spd = 2.6 * (1 + 0.15 * (L - 1)), id;
+    if (s.state === 'away') {
+      s.away -= dt;
+      if (s.away <= 0) {
+        credit(s.amt);
+        if (s.lastD) S.data.sold[s.lastD] = (S.data.sold[s.lastD] || 0) + 1;
+        floatText(6.6, 1.8, 9.9, '+' + fmt(s.amt) + ' 🛵', 'pos');
+        S.data.stars = Math.min(100000, S.data.stars + 1);
+        if (window.Sound) Sound.play('coin');
+        changed();
+        s.g.visible = true; s.x = 6.6; s.z = 13.9; s.g.position.set(6.6, 0, 13.9);
+        s.path = [{ x: 6.6, z: 9.9 }, { x: 6.6, z: 4.0 }, { x: s.home.x, z: 4.0 }, { x: s.home.x, z: s.home.z }];
+        s.state = 'back';
+      }
+      return;
+    }
+    if (s.state === 'back') {
+      if (stepPath(s, dt, spd)) { s.state = null; s.nextShip = S.t + 34 / (1 + 0.25 * (L - 1)); }
+      return;
+    }
+    if (s.state === 'toStation') {
+      if (!stepPath(s, dt, spd)) return;
+      var j = s.job, ix = j.st.ready.indexOf(j.d);
+      if (j.st.claim[j.d] > 0) j.st.claim[j.d]--;
+      s.job = null;
+      if (ix < 0) { s.state = null; return; }
+      j.st.ready.splice(ix, 1);
+      setCarry(s, j.d);
+      s.amt = Math.round(DD[j.d].price * 1.35 * (1 + 0.1 * (L - 1)));
+      s.path = mkRoute({ x: s.x, z: s.z }, { x: 6.6, z: 13.9 });
+      s.state = 'toDoor';
+      return;
+    }
+    if (s.state === 'toDoor') {
+      if (!stepPath(s, dt, spd)) return;
+      setCarry(s, null);
+      s.g.visible = false;
+      s.away = 14 / (1 + 0.15 * (L - 1));
+      s.state = 'away';
+      return;
+    }
+    if (s.state === 'waitOrder') {
+      s.wait += dt;
+      var tk = s.online;
+      if (tk.done) {
+        var stn = null, q2;
+        for (id in S.st) { if (S.st[id].ready.indexOf(tk.dish) >= 0) { stn = S.st[id]; break; } }
+        if (!stn) { s.state = null; return; }
+        s.job = { st: stn, d: tk.dish }; s.lastD = tk.dish; s.online = null;
+        s.path = mkRoute({ x: s.x, z: s.z }, pickNode(stn));
+        s.state = 'toStation';
+      } else if (s.wait > 45 && !tk.cooking) {
+        var ti = S.tickets.indexOf(tk);
+        if (ti >= 0) S.tickets.splice(ti, 1);
+        s.online = null; s.state = null; s.nextShip = S.t + 10;
+      }
+      return;
+    }
+    // đang nghỉ ở chỗ cũ; đến giờ thì nhận một đơn online mới (bếp nấu như đơn thường)
+    goHome(s, dt, spd);
+    if (!s.rest && S.t >= s.nextShip) {
+      var pool = cookable();
+      if (pool.length && S.tickets.length < 6) {
+        var d = pool[Math.floor(Math.random() * pool.length)];
+        s.online = { dish: d.id, cooking: false, short: false, online: true, done: false };
+        S.tickets.push(s.online);
+        s.wait = 0; s.state = 'waitOrder';
+      } else {
+        s.nextShip = S.t + 8;
+      }
+    }
+  }
+
+  function updateStaff(dt) {
+    var anyCooking = false, anyIn = false, id, i;
+    for (id in S.st) if (S.st[id].cooking) anyCooking = true;
+    for (i = 0; i < S.customers.length; i++) if (S.customers[i].state === 'in') anyIn = true;
+    for (id in S.staff) {
+      var s = S.staff[id], L = lvl(id);
+      if (id === 'waiter' || id === 'cleaner' || id === 'shipper') {
+        var busy = !!(s.job || s.state);
+        var drain = 1.4 / (1 + 0.15 * (L - 1));
+        s.stamina = clamp(s.stamina + (busy ? -drain : 5) * dt, 0, 100);
+        if (!busy && s.stamina < 15) s.rest = true;
+        if (s.stamina > 70) s.rest = false;
+        if (id === 'waiter') waiterAI(s, dt);
+        else if (id === 'cleaner') cleanerAI(s, dt);
+        else shipperAI(s, dt);
+        if (s.carry) { s.g.userData.armL.rotation.x = -1.25; s.g.userData.armR.rotation.x = -1.25; }
+      } else if (id === 'cook') {
+        var u = s.g.userData;
+        setPose(s.g, 'idle', 0);
+        if (anyCooking) { u.armR.rotation.x = -1.0 + Math.sin(S.t * 9) * 0.35; u.armL.rotation.x = -0.6; s.g.rotation.y = -Math.PI / 2; }
+      } else if (id === 'host') {
+        setPose(s.g, 'idle', 0);
+        if (anyIn) s.g.userData.armR.rotation.x = -2.6 + Math.sin(S.t * 10) * 0.4;
+      } else {
+        setPose(s.g, 'idle', 0);
+      }
+    }
+  }
+
+  // ---------- Ô thuê và nâng cấp nhân viên ----------
+  function buildHirePad(r) {
+    var x = ROLE_X[r.id], g = new THREE.Group();
+    var padMat = new THREE.MeshBasicMaterial({ color: 0x4aa0ff, transparent: true, opacity: 0.4, depthWrite: false });
+    var pad = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.04, 1.3), padMat); pad.position.y = 0.03; g.add(pad);
+    var arrow = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.42, 4), new THREE.MeshLambertMaterial({ color: 0x4aa0ff, emissive: 0x1f5fb0 }));
+    arrow.rotation.x = Math.PI; arrow.position.y = 1.7; g.add(arrow);
+    g.position.set(x, 0, ST_Z);
+    S.scene.add(g);
+    var lbl = mkLabel('spot', '<span class="sn"></span><b class="sc"></b>');
+    var ring = mkLabel('ring', ''); ring.style.display = 'none';
+    var hp = { g: g, padMat: padMat, arrow: arrow, lbl: lbl, ring: ring, name: lbl.querySelector('.sn'), cost: lbl.querySelector('.sc'), prog: 0, warn: -99, key: '', ok: null };
+    S.hpads[r.id] = hp;
+    return hp;
+  }
+  function updateHirePads(dt) {
+    var pp = S.pl.position, money = S.data.money, firstNew = null;
+    ROLES.forEach(function (r) { if (!firstNew && lvl(r.id) === 0 && S.bought[r.req]) firstNew = r.id; });
+    ROLES.forEach(function (r) {
+      var L = lvl(r.id), show = (L > 0 && L < MAX_LV) || r.id === firstNew, hp = S.hpads[r.id];
+      if (!show) {
+        if (hp) { hp.g.visible = false; hp.lbl.style.display = 'none'; hp.ring.style.display = 'none'; hp.prog = 0; }
+        return;
+      }
+      hp = hp || buildHirePad(r);
+      hp.g.visible = true;
+      var cost = hireCost(r.id), can = money >= cost, x = ROLE_X[r.id];
+      var key = r.id + L + (can ? 1 : 0) + tr('hire');
+      if (hp.key !== key) {
+        hp.key = key;
+        hp.name.textContent = (L === 0 ? tr('hire') : tr('upgrade') + ' Lv' + (L + 1)) + ' · ' + tr('role_' + r.id);
+        hp.cost.textContent = '💰 ' + fmt(cost);
+        hp.cost.className = 'sc' + (can ? '' : ' no');
+        hp.padMat.color.setHex(can ? 0x4aa0ff : 0xff6b57);
+      }
+      hp.padMat.opacity = 0.28 + 0.22 * (0.5 + 0.5 * Math.sin(S.t * 4));
+      hp.arrow.position.y = 1.7 + 0.18 * Math.sin(S.t * 4);
+      hp.arrow.rotation.y += dt * 2;
+      place(hp.lbl, x, 2.1, ST_Z);
+      var inside = Math.abs(pp.x - x) < 0.75 + 0.2 && Math.abs(pp.z - ST_Z) < 0.65 + 0.2;
+      if (!inside) hp.lock = false;
+      if (inside && hp.lock) {
+        hp.prog = 0;
+      } else if (inside) {
+        if (can) {
+          hp.prog += dt / 0.9;
+          if (hp.prog >= 1) {
+            hp.prog = 0; hp.lock = true;
+            S.data.money -= cost;
+            S.data.staff[r.id] = L + 1;
+            if (L === 0) addStaff(r.id);
+            floatText(x, 1.4, ST_Z, '-' + fmt(cost), 'neg');
+            burst(x, 0.8, ST_Z);
+            if (window.Sound) Sound.play('buy');
+            Game.snapshot();
+            if (window.Save) Save.write();
+            changed();
+            return;
+          }
+        } else {
+          hp.prog = 0;
+          if (S.t - hp.warn > 2.2) {
+            hp.warn = S.t;
+            floatText(x, 1.6, ST_Z, tr('no_money'), 'neg');
+            if (window.Sound) Sound.play('error');
+          }
+        }
+      } else {
+        hp.prog = Math.max(0, hp.prog - dt * 2);
+      }
+      if (hp.prog > 0.001) {
+        hp.ring.style.display = '';
+        hp.ring.style.setProperty('--p', Math.min(1, hp.prog).toFixed(3));
+        place(hp.ring, x, 1.0, ST_Z);
+      } else {
+        hp.ring.style.display = 'none';
+      }
+    });
+  }
+  // Lương: trừ mỗi phút (không bao giờ làm tiền âm)
+  function updateWages(dt) {
+    S.wageT += dt;
+    if (S.wageT < 60) return;
+    S.wageT = 0;
+    var total = 0;
+    ROLES.forEach(function (r) { total += wageOf(r.id); });
+    total = Math.min(total, Math.floor(S.data.money));
+    if (total > 0) {
+      S.data.money -= total;
+      floatText(S.pl.position.x, 2.2, S.pl.position.z, '-' + fmt(total) + ' ' + tr('wage_short'), 'neg');
+      changed();
+    }
+  }
+
   // ---------- Điều khiển ----------
   var keys = {};
   function setupKeys() {
@@ -1306,9 +1685,10 @@
   function setupJoystick() {
     if (joyReady) return;
     joyReady = true;
-    var base = document.getElementById('joy'), knob = document.getElementById('knob');
+    var base = document.getElementById('joy'), knob = document.getElementById('knob'), stage = document.getElementById('stage');
     var R = 48, id = null, cx = 0, cy = 0;
     function setKnob(dx, dy) { knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; }
+    function toHome() { base.style.left = ''; base.style.top = ''; base.style.bottom = ''; base.classList.remove('on'); }
     function move(e) {
       if (e.pointerId !== id) return;
       var dx = e.clientX - cx, dy = e.clientY - cy, d = Math.sqrt(dx * dx + dy * dy);
@@ -1317,18 +1697,26 @@
       if (d / R < 0.15) { joy.x = 0; joy.y = 0; } else { joy.x = dx / R; joy.y = dy / R; }
       e.preventDefault();
     }
-    function end(e) { if (e.pointerId !== id) return; id = null; joy.x = 0; joy.y = 0; setKnob(0, 0); }
-    base.addEventListener('pointerdown', function (e) {
+    function end(e) {
+      if (e.pointerId !== id) return;
+      id = null; joy.x = 0; joy.y = 0; setKnob(0, 0); toHome();
+    }
+    // Chạm bất kỳ đâu trên màn chơi: joystick hiện ngay chỗ ngón tay, thả ra thì mờ và về chỗ cũ
+    stage.addEventListener('pointerdown', function (e) {
       if (id !== null) return;
       id = e.pointerId;
-      try { base.setPointerCapture(id); } catch (err) {}
-      var b = base.getBoundingClientRect();
-      cx = b.left + b.width / 2; cy = b.top + b.height / 2;
+      try { stage.setPointerCapture(id); } catch (err) {}
+      var r = base.offsetParent ? base.offsetParent.getBoundingClientRect() : { left: 0, top: 0 };
+      cx = e.clientX; cy = e.clientY;
+      base.style.left = (cx - r.left - base.offsetWidth / 2) + 'px';
+      base.style.top = (cy - r.top - base.offsetHeight / 2) + 'px';
+      base.style.bottom = 'auto';
+      base.classList.add('on');
       move(e);
     });
-    base.addEventListener('pointermove', move);
-    base.addEventListener('pointerup', end);
-    base.addEventListener('pointercancel', end);
+    stage.addEventListener('pointermove', move);
+    stage.addEventListener('pointerup', end);
+    stage.addEventListener('pointercancel', end);
   }
 
   // ---------- Vòng cập nhật ----------
@@ -1361,6 +1749,9 @@
     updateService(dt);
     updateCoins(dt);
     updateMarket(dt);
+    updateStaff(dt);
+    updateHirePads(dt);
+    updateWages(dt);
     updateHud(dt);
 
     // hiệu ứng
@@ -1412,6 +1803,11 @@
   };
   Game.step = function (dt) { if (S) update(dt); };
   Game.blocked = function (x, z) { return blockedAt(x, z); };
+  Game.roles = ROLES;
+  Game.staffInfo = function (id) {
+    var r = roleOf(id), sf = S && S.staff[id];
+    return { lv: lvl(id), wage: wageOf(id), stamina: sf ? Math.round(sf.stamina) : 100, reqOk: !!(S && S.bought[r.req]), cost: hireCost(id), max: MAX_LV };
+  };
   Game.dishes = DISHES; Game.ings = ING; Game.ingIds = ING_IDS;
   Game.cap = function () { return S ? capIng() : 6; };
   Game.unlocked = function (d) { return !!(S && S.bought[d.st]); };

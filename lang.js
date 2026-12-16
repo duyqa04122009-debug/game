@@ -36,7 +36,14 @@
       item_fridge: 'Tủ kho', market: 'Nhập hàng',
       hint_pick: '👉 Lại gần bếp để lấy món đã nấu', hint_serve: '👉 Bưng món tới đúng bàn khách gọi',
       hint_restock: '👉 Hết nguyên liệu! Ra vỉa hè, đứng lên ô Nhập hàng', rescue: 'Bà Tư gửi ít gạo và trà giúp con!',
-      shop_name: 'Tên quán', shop_save: 'Lưu tên quán', shop_ok: 'Đã đặt tên quán!', shop_bad: 'Tên quán cần 2-20 ký tự và không dùng từ không phù hợp.', shop_first: 'Hãy đặt tên cho quán của bạn!'
+      shop_name: 'Tên quán', shop_save: 'Lưu tên quán', shop_ok: 'Đã đặt tên quán!', shop_bad: 'Tên quán cần 2-20 ký tự và không dùng từ không phù hợp.', shop_first: 'Hãy đặt tên cho quán của bạn!',
+      staff_hint: 'Thuê và nâng cấp bằng cách đứng lên ô xanh dương ở khu nhân viên (phía sau quán).',
+      staff_lv: 'Cấp {n}/5', staff_wage: 'Lương {n}/phút', staff_req: 'Cần mua {x}', hire: 'Thuê', upgrade: 'Nâng cấp', wage_short: 'lương',
+      role_waiter: 'Phục vụ', role_cook: 'Đầu bếp phụ', role_cleaner: 'Dọn bàn', role_cashier: 'Thu ngân', role_host: 'Lễ tân', role_shipper: 'Shipper',
+      eff_waiter: 'Tự lấy món ở bàn ra món và bưng đúng bàn khách gọi.', eff_cook: 'Nấu nhanh hơn 35% mỗi cấp.',
+      eff_cleaner: 'Tự dọn bàn khi khách ăn xong.', eff_cashier: 'Tiền bay vào quầy, thu thêm 5% mỗi cấp.',
+      eff_host: 'Khách kiên nhẫn hơn 15% và vào quán nhanh hơn mỗi cấp.', eff_shipper: 'Lấy món dư đi giao đơn online, về mang tiền và sao.',
+      hint_clean: '👉 Bàn bẩn! Lại gần bàn để dọn (hoặc thuê nhân viên dọn bàn)'
     },
     en: {
       nav_home: 'Shop', nav_staff: 'Staff', nav_menu: 'Menu', nav_quest: 'Quests', nav_shop: 'Store',
@@ -73,7 +80,14 @@
       item_fridge: 'Storage fridge', market: 'Restock',
       hint_pick: '👉 Walk up to the stove to pick up cooked dishes', hint_serve: '👉 Carry the dish to the table that ordered it',
       hint_restock: '👉 Out of ingredients! Go to the sidewalk and stand on Restock', rescue: 'Grandma Tu sent some rice and tea to help!',
-      shop_name: 'Restaurant name', shop_save: 'Save name', shop_ok: 'Restaurant named!', shop_bad: 'Name needs 2-20 characters and no inappropriate words.', shop_first: 'Give your restaurant a name!'
+      shop_name: 'Restaurant name', shop_save: 'Save name', shop_ok: 'Restaurant named!', shop_bad: 'Name needs 2-20 characters and no inappropriate words.', shop_first: 'Give your restaurant a name!',
+      staff_hint: 'Hire and upgrade by standing on the blue pads in the staff area (back of the shop).',
+      staff_lv: 'Lv {n}/5', staff_wage: 'Wage {n}/min', staff_req: 'Needs {x}', hire: 'Hire', upgrade: 'Upgrade', wage_short: 'wages',
+      role_waiter: 'Waiter', role_cook: 'Sous chef', role_cleaner: 'Cleaner', role_cashier: 'Cashier', role_host: 'Host', role_shipper: 'Delivery',
+      eff_waiter: 'Picks up dishes at the pass table and serves the right table.', eff_cook: 'Cooks 35% faster per level.',
+      eff_cleaner: 'Cleans tables after guests leave.', eff_cashier: 'Coins fly to the counter, +5% income per level.',
+      eff_host: 'Guests are 15% more patient and arrive faster per level.', eff_shipper: 'Takes spare dishes on online orders and brings back money and stars.',
+      hint_clean: '👉 Dirty table! Walk up to clean it (or hire a cleaner)'
     }
   };
 
