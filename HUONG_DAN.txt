@@ -1,19 +1,18 @@
-QUAN VIET TYCOON - GIAI DOAN 4: NHAN VIEN TU DONG + JOYSTICK THA NOI
+QUAN VIET TYCOON - GIAI DOAN 5: NHAN VAT CHU + MO RONG QUAN
 
 CACH CAP NHAT (da co ban cu tren GitHub):
 1) Giai nen zip. Vao repo GitHub > Add file > Upload files > chon TAT CA file vua giai nen
    (KHONG chon firebase-config.js neu ban da dien Firebase; khong chon thu muc icons/ neu ban da bo anh vao).
-2) Firebase > Firestore Database > Rules: dan lai noi dung firestore.rules moi > Publish (them truong "nhan vien").
+2) Firebase > Firestore Database > Rules: dan lai noi dung firestore.rules moi > Publish
+   (them truong trang phuc, nang cap chu quan).
 3) Doi 1-2 phut, dong han trang roi mo lai.
 
-JOYSTICK: cham BAT KY DAU tren man choi, joystick hien ngay duoi ngon tay; tha tay thi mo di va ve cho cu.
+NHAN VAT CHU (bam avatar goc trai tren):
+- Trang phuc: ao (tap de, ao ba ba, ao dai, ao dai vang), mu (non la, khan ran, mu coi, mu bep, khong mu),
+  mau toc, mau ao. Do co gia: mua bang tien hoac kim cuong, mua 1 lan dung mai.
+- Nang cap bang tien: Chay nhanh (+8% moi cap, toi da 5), Bung nhieu (+1 mon moi cap, toi da bung 5 mon), Hut khach (+4% tien khach tra moi cap, toi da 5).
 
-NHAN VIEN: dung len o XANH DUONG o khu nhan vien (day phia sau quan) de thue; dung lai o do de nang cap (toi da cap 5).
-Ô moi hien ra theo thu tu khi ban da mua du do can thiet. Bang "Nhan vien" (thanh duoi) xem chi so.
-- Phuc vu: tu lay mon o ban ra mon va bung dung ban khach goi.
-- Dau bep phu: nau nhanh hon 35% moi cap.
-- Don ban: khach an xong de lai chen bat, ban bi "ban" den khi duoc don (ban tu don cung duoc: lai gan ban).
-- Thu ngan (can quay thu ngan): tien bay vao quay, thu them 5% moi cap.
-- Le tan (can bien hieu): khach kien nhan hon 15% va vao nhanh hon moi cap.
-- Shipper: nhan don online, bep nau, shipper mang di giao roi ve mang tien va sao.
-Nhan vien co suc ben: lam nhieu thi met, tu ve cho nghi roi lam lai. Luong tru moi phut (khong bao gio lam tien am).
+MO RONG QUAN:
+- Mua xong Ban 4, se hien o "Mo rong quan" (1500) o phia dong. Dung len de mo them mot khu ben phai.
+- Khu moi co them 4 ban (Ban 5-8), khong gian rong hon, 8 cho ngoi moi. Tu do toi da 16 khach cung luc.
+- Tu lanh kho da duoc doi cho (goc tren ben phai) de nhuong loi di.

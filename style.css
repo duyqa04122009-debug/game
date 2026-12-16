@@ -363,3 +363,14 @@ input:focus{border-color:var(--orange)}
 #stage,#stage canvas{touch-action:none}
 #joy{pointer-events:none;opacity:.22;transition:opacity .3s ease}
 #joy.on{opacity:.55}
+
+/* Nhân vật chủ: trang phục và nâng cấp */
+.chiprow{margin:6px 0}
+.chiprow>span{display:block;font-weight:800;font-size:13px;color:#8a4a10;margin-bottom:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:3px solid #fff;border-radius:12px;background:#ffe9b8;color:#7a3a00;font-weight:800;font-size:13px;padding:5px 9px;min-width:44px;box-shadow:0 2px 0 #c25b00}
+.chip.on{background:linear-gradient(#ffc13d,#ff8a00);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.chip.lock{opacity:.75}
+.chip small{display:block;font-size:11px;font-weight:700}
+.chip .dot{display:block;width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.btn.small{padding:6px 10px;font-size:13px;min-width:0;width:auto}

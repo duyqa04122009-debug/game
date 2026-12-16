@@ -309,6 +309,59 @@
     return h + '<p class="note2">' + t('menu_cap', { n: 6 }) + '</p>';
   }
 
+  var UPC = { spd: { max: 5, base: 250 }, carry: { max: 2, base: 600 }, tip: { max: 5, base: 300 } };
+  function upCost(k, L) { return Math.round(UPC[k].base * Math.pow(L + 1, 1.5)); }
+  function ownerHtml() {
+    var t = window.t, d = Save.data, K = Game.looks, lk = d.look || { outfit: 'apron', hat: 'nonla', hair: 0, color: 0 }, w = d.wardrobe || {};
+    function price(o) { return !(o.p || o.g) || w[o.id] ? '' : '<small>' + (o.p ? '💰' + o.p : '💎' + o.g) + '</small>'; }
+    function chip(k, v, label, cur, o) {
+      var owned = !o || !(o.p || o.g) || w[o.id];
+      return '<button type="button" class="chip' + (String(cur) === String(v) ? ' on' : '') + (owned ? '' : ' lock') + '" data-act="look" data-k="' + k + '" data-v="' + v + '">' + label + (o ? price(o) : '') + '</button>';
+    }
+    function hex(c) { return '<i class="dot" style="background:#' + ('000000' + c.toString(16)).slice(-6) + '"></i>'; }
+    var h = '<p class="sec">' + t('owner_look') + '</p>';
+    h += '<div class="chiprow"><span>' + t('lk_outfit') + '</span><div class="chips">' + K.outfits.map(function (o) { return chip('outfit', o.id, t('of_' + o.id), lk.outfit, o); }).join('') + '</div></div>';
+    h += '<div class="chiprow"><span>' + t('lk_hat') + '</span><div class="chips">' + K.hats.map(function (o) { return chip('hat', o.id, t('hat_' + o.id), lk.hat, o); }).join('') + '</div></div>';
+    h += '<div class="chiprow"><span>' + t('lk_hair') + '</span><div class="chips">' + K.hairs.map(function (c, i) { return chip('hair', i, hex(c), lk.hair); }).join('') + '</div></div>';
+    h += '<div class="chiprow"><span>' + t('lk_color') + '</span><div class="chips">' + K.colors.map(function (c, i) { return chip('color', i, hex(c), lk.color); }).join('') + '</div></div>';
+    h += '<p class="sec">' + t('owner_up') + '</p>';
+    ['spd', 'carry', 'tip'].forEach(function (k) {
+      var L = (d.owner || {})[k] || 0, full = L >= UPC[k].max;
+      h += '<div class="item"><div class="ico">' + Icons.html('staff', 34) + '</div><div class="grow"><b>' + t('up_' + k) + ' · ' + t('staff_lv', { n: L }).replace('/5', '/' + UPC[k].max) + '</b><small>' + t('up_' + k + '_d') + '</small></div>' +
+        (full ? '<span class="tag">' + t('up_max') + '</span>' : '<button type="button" class="btn small" data-act="ownup" data-v="' + k + '">💰 ' + fmt(upCost(k, L)) + '</button>') + '</div>';
+    });
+    return h;
+  }
+  function doLook(k, v) {
+    var d = Save.data, K = Game.looks, lk = d.look || { outfit: 'apron', hat: 'nonla', hair: 0, color: 0 };
+    var list = k === 'outfit' ? K.outfits : (k === 'hat' ? K.hats : null);
+    if (list) {
+      var o = null; list.forEach(function (x) { if (x.id === v) o = x; });
+      if (!o) return;
+      d.wardrobe = d.wardrobe || {};
+      if ((o.p || o.g) && !d.wardrobe[o.id]) {
+        if (o.p && d.money < o.p) { toast(window.t('no_money')); Sound.play('error'); return; }
+        if (o.g && d.gems < o.g) { toast(window.t('no_gems')); Sound.play('error'); return; }
+        if (o.p) d.money -= o.p; else d.gems -= o.g;
+        d.wardrobe[o.id] = 1;
+        setHud();
+      }
+      lk[k] = v;
+    } else lk[k] = Number(v);
+    d.look = lk;
+    Game.setLook(lk);
+    Save.write(); Sound.play('buy'); renderPanel();
+  }
+  function doOwnerUp(k) {
+    var d = Save.data; d.owner = d.owner || {};
+    var L = d.owner[k] || 0;
+    if (L >= UPC[k].max) return;
+    var c = upCost(k, L);
+    if (d.money < c) { toast(window.t('no_money')); Sound.play('error'); return; }
+    d.money -= c; d.owner[k] = L + 1;
+    setHud(); Save.write(); Sound.play('buy'); toast(window.t('up_ok')); renderPanel();
+  }
+
   function staffHtml() {
     var t = window.t, h = '<p class="note2">' + t('staff_hint') + '</p>';
     Game.roles.forEach(function (r) {
@@ -394,7 +447,7 @@
         '<div class="row"><span>' + t('shop_name') + '</span></div>' +
         '<input id="inShop" class="shopin" type="text" maxlength="20" placeholder="Quán Việt" value="' + esc(d.shop || '') + '">' +
         '<button class="btn primary" type="button" data-act="shopsave">' + t('shop_save') + '</button>' +
-        '<p class="soonmsg">' + t('customize_soon') + '</p>';
+        ownerHtml();
     }
     return '';
   }
@@ -486,6 +539,10 @@
     } else if (act === 'sound') {
       Sound.on = v === '1'; Save.data.settings.sound = Sound.on; Save.write();
       renderPanel(); Sound.play('click');
+    } else if (act === 'look') {
+      doLook(el.getAttribute('data-k'), v);
+    } else if (act === 'ownup') {
+      doOwnerUp(v);
     } else if (act === 'shopsave') {
       var nm = ($('inShop').value || '').trim().replace(/\s+/g, ' ');
       if (nm.length < 2 || nm.length > 20 || badName(nm)) { toast(window.t('shop_bad')); Sound.play('error'); return; }

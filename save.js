@@ -41,7 +41,7 @@
     return {
       v: 3, name: name || 'Chủ quán', money: 500, gems: 20, stars: 0,
       pos: { c: 6, r: 6 }, bought: {}, settings: { lang: 'vi', sound: true, q: null, qAuto: true },
-      daily: { date: '', streak: 0 }, inv: { bread: 6, rice: 6, meat: 6, veg: 6, noodle: 4, tea: 6 }, sold: {}, staff: {}, shop: null, maxT: 0, t: 0
+      daily: { date: '', streak: 0 }, inv: { bread: 6, rice: 6, meat: 6, veg: 6, noodle: 4, tea: 6 }, sold: {}, staff: {}, look: null, wardrobe: {}, owner: {}, shop: null, maxT: 0, t: 0
     };
   };
 
@@ -72,6 +72,23 @@
       if (!isFinite(n) || n < 0) n = 0;
       if (n > 5) n = 5;
       if (n === 0) delete d.staff[k]; else d.staff[k] = n;
+    });
+    if (!d.wardrobe || typeof d.wardrobe !== 'object') d.wardrobe = {};
+    ['baba', 'aodai', 'aodaigold', 'khanran', 'straw', 'chef'].forEach(function (k) { if (d.wardrobe[k]) d.wardrobe[k] = 1; else delete d.wardrobe[k]; });
+    if (d.look && typeof d.look === 'object') {
+      var lk = d.look, OK = { outfit: ['apron', 'baba', 'aodai', 'aodaigold'], hat: ['nonla', 'none', 'khanran', 'straw', 'chef'] };
+      d.look = {
+        outfit: OK.outfit.indexOf(lk.outfit) >= 0 ? lk.outfit : 'apron',
+        hat: OK.hat.indexOf(lk.hat) >= 0 ? lk.hat : 'nonla',
+        hair: Math.max(0, Math.min(3, Math.floor(Number(lk.hair)) || 0)),
+        color: Math.max(0, Math.min(4, Math.floor(Number(lk.color)) || 0))
+      };
+    } else d.look = null;
+    if (!d.owner || typeof d.owner !== 'object') d.owner = {};
+    [['spd', 5], ['carry', 2], ['tip', 5]].forEach(function (p) {
+      var n = Math.floor(Number(d.owner[p[0]]));
+      if (!isFinite(n) || n < 0) n = 0;
+      d.owner[p[0]] = Math.min(n, p[1]);
     });
     if (typeof d.shop !== 'string' || !d.shop.trim()) d.shop = null; else d.shop = d.shop.trim().slice(0, 20);
     d.v = 3;

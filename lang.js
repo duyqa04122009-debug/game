@@ -21,7 +21,7 @@
       mode_account: 'Tài khoản', mode_guest: 'Khách (đã liên kết mạng)', mode_local: 'Khách offline (lưu trong máy)',
       no_money: 'Chưa đủ tiền', bought: 'Đã mua!',
       item_stove: 'Bếp', item_pot: 'Nồi phở', item_counter: 'Quầy thu ngân', item_sign: 'Biển hiệu',
-      item_table1: 'Bàn 1', item_table2: 'Bàn 2', item_table3: 'Bàn 3', item_table4: 'Bàn 4',
+      item_table1: 'Bàn 1', item_table2: 'Bàn 2', item_table3: 'Bàn 3', item_table4: 'Bàn 4', item_table5: 'Bàn 5', item_table6: 'Bàn 6', item_table7: 'Bàn 7', item_table8: 'Bàn 8', item_expand: 'Mở rộng quán',
       confirm_guest: 'Chơi khách mà đăng xuất sẽ không lấy lại được tiến trình này. Tiếp tục?',
       saved_local: 'Đã lưu trong máy', saved_offline: 'Đã lưu trong máy (offline)', syncing: 'Đang đồng bộ...',
       synced: 'Đã đồng bộ', sync_fail: 'Đã lưu trong máy (chưa đồng bộ được)',
@@ -43,7 +43,14 @@
       eff_waiter: 'Tự lấy món ở bàn ra món và bưng đúng bàn khách gọi.', eff_cook: 'Nấu nhanh hơn 35% mỗi cấp.',
       eff_cleaner: 'Tự dọn bàn khi khách ăn xong.', eff_cashier: 'Tiền bay vào quầy, thu thêm 5% mỗi cấp.',
       eff_host: 'Khách kiên nhẫn hơn 15% và vào quán nhanh hơn mỗi cấp.', eff_shipper: 'Lấy món dư đi giao đơn online, về mang tiền và sao.',
-      hint_clean: '👉 Bàn bẩn! Lại gần bàn để dọn (hoặc thuê nhân viên dọn bàn)'
+      hint_clean: '👉 Bàn bẩn! Lại gần bàn để dọn (hoặc thuê nhân viên dọn bàn)',
+      owner_look: 'Trang phục chủ quán', owner_up: 'Nâng cấp chủ quán', lk_outfit: 'Áo', lk_hat: 'Mũ', lk_hair: 'Tóc', lk_color: 'Màu áo',
+      of_apron: 'Tạp dề', of_baba: 'Áo bà ba', of_aodai: 'Áo dài', of_aodaigold: 'Áo dài vàng',
+      hat_nonla: 'Nón lá', hat_none: 'Không mũ', hat_khanran: 'Khăn rằn', hat_straw: 'Mũ cói', hat_chef: 'Mũ bếp',
+      up_spd: 'Chạy nhanh', up_carry: 'Bưng nhiều', up_tip: 'Hút khách (tiền boa)',
+      up_spd_d: 'Chạy nhanh hơn 8% mỗi cấp.', up_carry_d: 'Bưng thêm 1 món mỗi cấp (tối đa 5).', up_tip_d: 'Tiền khách trả thêm 4% mỗi cấp.',
+      up_max: 'Tối đa', up_ok: 'Đã nâng cấp!', look_ok: 'Đã đổi trang phục!', no_gems: 'Không đủ kim cương',
+      expand_hint: 'Mở rộng quán để có thêm 4 bàn'
     },
     en: {
       nav_home: 'Shop', nav_staff: 'Staff', nav_menu: 'Menu', nav_quest: 'Quests', nav_shop: 'Store',
@@ -65,7 +72,7 @@
       mode_account: 'Account', mode_guest: 'Guest (online)', mode_local: 'Offline guest (saved on device)',
       no_money: 'Not enough money', bought: 'Bought!',
       item_stove: 'Stove', item_pot: 'Pho pot', item_counter: 'Cashier counter', item_sign: 'Signboard',
-      item_table1: 'Table 1', item_table2: 'Table 2', item_table3: 'Table 3', item_table4: 'Table 4',
+      item_table1: 'Table 1', item_table2: 'Table 2', item_table3: 'Table 3', item_table4: 'Table 4', item_table5: 'Table 5', item_table6: 'Table 6', item_table7: 'Table 7', item_table8: 'Table 8', item_expand: 'Expand shop',
       confirm_guest: 'Logging out as a guest will lose this progress. Continue?',
       saved_local: 'Saved on device', saved_offline: 'Saved on device (offline)', syncing: 'Syncing...',
       synced: 'Synced', sync_fail: 'Saved on device (sync failed)',
@@ -87,7 +94,14 @@
       eff_waiter: 'Picks up dishes at the pass table and serves the right table.', eff_cook: 'Cooks 35% faster per level.',
       eff_cleaner: 'Cleans tables after guests leave.', eff_cashier: 'Coins fly to the counter, +5% income per level.',
       eff_host: 'Guests are 15% more patient and arrive faster per level.', eff_shipper: 'Takes spare dishes on online orders and brings back money and stars.',
-      hint_clean: '👉 Dirty table! Walk up to clean it (or hire a cleaner)'
+      hint_clean: '👉 Dirty table! Walk up to clean it (or hire a cleaner)',
+      owner_look: 'Owner outfit', owner_up: 'Owner upgrades', lk_outfit: 'Outfit', lk_hat: 'Hat', lk_hair: 'Hair', lk_color: 'Color',
+      of_apron: 'Apron', of_baba: 'Ba ba shirt', of_aodai: 'Ao dai', of_aodaigold: 'Golden ao dai',
+      hat_nonla: 'Conical hat', hat_none: 'No hat', hat_khanran: 'Checked scarf', hat_straw: 'Straw hat', hat_chef: 'Chef hat',
+      up_spd: 'Run speed', up_carry: 'Carry more', up_tip: 'Charm (tips)',
+      up_spd_d: 'Run 8% faster per level.', up_carry_d: 'Carry 1 more dish per level (max 5).', up_tip_d: 'Guests pay 4% more per level.',
+      up_max: 'Max', up_ok: 'Upgraded!', look_ok: 'Outfit changed!', no_gems: 'Not enough gems',
+      expand_hint: 'Expand the shop for 4 more tables'
     }
   };
 

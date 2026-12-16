@@ -46,9 +46,14 @@
     { id: 'pot',     kind: 'pot',     x: 1.0, z: 4.6, w: 0.9, d: 0.9, cost: 150, icon: '🍲' },
     { id: 'table2',  kind: 'table',   x: 8.4, z: 2.4, w: 1.1, d: 1.1, cost: 160, icon: '🪑' },
     { id: 'counter', kind: 'counter', x: 1.0, z: 7.0, w: 0.8, d: 1.8, cost: 200, icon: '💰' },
-    { id: 'fridge',  kind: 'fridge',  x: 11.0, z: 4.0, w: 0.9, d: 1.0, cost: 230, icon: '🧊' },
+    { id: 'fridge',  kind: 'fridge',  x: 11.0, z: 1.0, w: 0.9, d: 1.0, cost: 230, icon: '🧊' },
     { id: 'table3',  kind: 'table',   x: 4.8, z: 5.6, w: 1.1, d: 1.1, cost: 240, icon: '🪑' },
-    { id: 'table4',  kind: 'table',   x: 8.4, z: 5.6, w: 1.1, d: 1.1, cost: 320, icon: '🪑' }
+    { id: 'table4',  kind: 'table',   x: 8.4, z: 5.6, w: 1.1, d: 1.1, cost: 320, icon: '🪑' },
+    { id: 'expand',  kind: 'expand',  x: 11.2, z: 5.4, w: 1.0, d: 1.6, cost: 1500, icon: '🏗️' },
+    { id: 'table5',  kind: 'table',   x: 14.4, z: 2.4, w: 1.1, d: 1.1, cost: 400, icon: '🪑', req: 'expand' },
+    { id: 'table6',  kind: 'table',   x: 18.0, z: 2.4, w: 1.1, d: 1.1, cost: 480, icon: '🪑', req: 'expand' },
+    { id: 'table7',  kind: 'table',   x: 14.4, z: 5.6, w: 1.1, d: 1.1, cost: 560, icon: '🪑', req: 'expand' },
+    { id: 'table8',  kind: 'table',   x: 18.0, z: 5.6, w: 1.1, d: 1.1, cost: 640, icon: '🪑', req: 'expand' }
   ];
   var DEF = {};
   ITEMS.forEach(function (it) { DEF[it.id] = it; });
@@ -244,6 +249,14 @@
     var head = rb(0.66, 0.58, 0.6, 0.22, skin); head.position.y = 1.02;
     g.add(legL, legR, body, armL, armR, head);
     if (o.apron) { var ap = rb(0.32, 0.32, 0.05, 0.03, 0xfff6dc); at(ap, 0, 0.47, 0.17); g.add(ap); }
+    if (o.outfit === 'aodai') {
+      var tf = rb(0.42, 0.46, 0.07, 0.03, shirt); at(tf, 0, 0.27, 0.17); g.add(tf);
+      var tb = rb(0.42, 0.46, 0.07, 0.03, shirt); at(tb, 0, 0.27, -0.17); g.add(tb);
+      var cl = rb(0.3, 0.07, 0.2, 0.03, 0xfff6dc); at(cl, 0, 0.75, 0.04); g.add(cl);
+    } else if (o.outfit === 'baba') {
+      var cl2 = rb(0.3, 0.07, 0.2, 0.03, 0xfff6dc); at(cl2, 0, 0.75, 0.04); g.add(cl2);
+      [0.6, 0.5, 0.4].forEach(function (by) { var bt = sph(0.026, 0xfff6dc); at(bt, 0, by, 0.165); g.add(bt); });
+    }
     if (o.pack) { var pk = rb(0.32, 0.36, 0.16, 0.06, o.pack); at(pk, 0, 0.5, -0.22); g.add(pk); }
     var hr = rb(0.7, 0.3, 0.64, 0.14, hair); at(hr, 0, 1.19, -0.04); g.add(hr);
     var bang = rb(0.66, 0.13, 0.1, 0.04, hair); at(bang, 0, 1.12, 0.27); g.add(bang);
@@ -254,6 +267,11 @@
     });
     var mouth = box(0.09, 0.022, 0.02, 0x8f3f22); at(mouth, 0, 0.87, 0.305); g.add(mouth);
     var hc = o.hatc || 0xf1d27a;
+    if (o.hat === 'khanran') {
+      var band2 = rb(0.74, 0.1, 0.68, 0.05, 0xd9483b); at(band2, 0, 1.15, -0.02); g.add(band2);
+      var knot = sph(0.09, 0xd9483b); at(knot, 0.38, 1.14, -0.12); g.add(knot);
+      [-0.2, 0, 0.2].forEach(function (dx) { var dot = sph(0.025, 0xffffff); at(dot, dx, 1.15, 0.31); g.add(dot); });
+    }
     if (o.hat === 'nonla') {
       var cone = cyl(0.04, 0.66, 0.34, hc, 28); at(cone, 0, 1.46, 0); g.add(cone);
       var strapL = box(0.03, 0.3, 0.03, 0xe8453c); at(strapL, -0.3, 1.08, 0.12); g.add(strapL);
@@ -299,6 +317,27 @@
     { shirt: 0xf27aa8, pants: 0x2b3252, hat: 'nonla', hatc: 0xf7bcd3, hair: 0x2a2230 },
     { shirt: 0x4a86e8, pants: 0x2b3252, hair: 0x4a3322 }
   ];
+
+  var LK = {
+    outfits: [{ id: 'apron', p: 0 }, { id: 'baba', p: 400 }, { id: 'aodai', p: 600 }, { id: 'aodaigold', g: 40 }],
+    hats: [{ id: 'nonla', p: 0 }, { id: 'none', p: 0 }, { id: 'khanran', p: 150 }, { id: 'straw', p: 250 }, { id: 'chef', g: 20 }],
+    hairs: [0x2a2230, 0x4a3322, 0xc9792f, 0xe8e0d0],
+    colors: [0xe8453c, 0x2f8f83, 0xf5b82e, 0xf27aa8, 0x4a86e8]
+  };
+  function lookOpts(l) {
+    l = l || {};
+    var o = { shirt: LK.colors[l.color || 0] || LK.colors[0], hair: LK.hairs[l.hair || 0] || LK.hairs[0], pants: 0x2b3252 };
+    var of = l.outfit || 'apron', h = l.hat || 'nonla';
+    if (of === 'apron') o.apron = true;
+    else if (of === 'baba') { o.outfit = 'baba'; o.pants = 0x2a2230; }
+    else if (of === 'aodai') { o.outfit = 'aodai'; o.pants = 0xffffff; }
+    else if (of === 'aodaigold') { o.outfit = 'aodai'; o.pants = 0xffffff; o.shirt = 0xf5c24f; }
+    if (h === 'nonla') o.hat = 'nonla';
+    else if (h === 'straw') { o.hat = 'straw'; o.hatc = 0xe8d28a; }
+    else if (h === 'chef') { o.hat = 'mucoi'; o.hatc = 0xffffff; }
+    else if (h === 'khanran') o.hat = 'khanran';
+    return o;
+  }
 
   // ---------- Đồ vật ----------
   function makeStove() {
@@ -468,7 +507,7 @@
 
     // Chủ quán
     var pos = data.pos || { c: 6, r: 6 };
-    S.pl = makeChar({ shirt: 0xe8453c, apron: true, hat: 'nonla' });
+    S.pl = makeChar(lookOpts(data.look));
     S.pl.position.set(clamp(pos.c, PR, COLS - PR), 0, clamp(pos.r, PR, ROWS - PR));
     scene.add(S.pl);
     pushOut();
@@ -578,13 +617,18 @@
     windowOn('L', 1.6); windowOn('L', 4.6); windowOn('L', 7.4);
 
     // Tường thấp phía phải và phía trước (có cổng)
-    function lowWall(x0, x1, z0, z1) {
+    function lowWall(x0, x1, z0, z1, removable) {
       var w = Math.abs(x1 - x0), d = Math.abs(z1 - z0);
-      var m = rb(w, 0.42, d, 0.05, 0xf5c24f); at(m, (x0 + x1) / 2, 0.21, (z0 + z1) / 2); scene.add(m);
-      var cap = rb(w + 0.06, 0.1, d + 0.06, 0.04, 0x2f9a8c); at(cap, (x0 + x1) / 2, 0.45, (z0 + z1) / 2); scene.add(cap);
-      S.obstacles.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) });
+      var m = rb(w, 0.42, d, 0.05, 0xf5c24f); at(m, (x0 + x1) / 2, 0.21, (z0 + z1) / 2);
+      var cap = rb(w + 0.06, 0.1, d + 0.06, 0.04, 0x2f9a8c); at(cap, (x0 + x1) / 2, 0.45, (z0 + z1) / 2);
+      var ob = { x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) };
+      S.obstacles.push(ob);
+      if (removable) {
+        var wg = new THREE.Group(); wg.userData.keep = true; wg.add(m, cap); scene.add(wg);
+        S.eastWall = { g: wg, ob: ob };
+      } else { scene.add(m); scene.add(cap); }
     }
-    lowWall(COLS - 0.15, COLS + 0.15, 0, ROWS_IN + 0.15);
+    lowWall(COLS - 0.15, COLS + 0.15, 0, ROWS_IN + 0.15, true);
     lowWall(0, GATE0, ROWS_IN - 0.15, ROWS_IN + 0.15);
     lowWall(GATE1, COLS, ROWS_IN - 0.15, ROWS_IN + 0.15);
 
@@ -719,9 +763,61 @@
   }
 
   // ---------- Đặt đồ vật ----------
+  function applyExpansion() {
+    if (S.expanded) return;
+    S.expanded = true;
+    var tx = groundTexture(); tx.repeat.set(8 / 12, 1);      // lấy phần nền cùng kiểu
+    var ext = new THREE.Group(); S.scene.add(ext); S.ext = ext;
+    var X0 = 12, X1 = 20, cx = (X0 + X1) / 2;
+    COLS = X1;
+    var slab = rb(8.4, 0.3, ROWS + 0.5, 0.08, 0xcfc7b4); at(slab, cx, -0.15, ROWS / 2); ext.add(slab);
+    var floor = new THREE.Mesh(new THREE.PlaneGeometry(8, ROWS), new THREE.MeshLambertMaterial({ map: tx }));
+    floor.rotation.x = -Math.PI / 2; floor.position.set(cx, 0.002, ROWS / 2); floor.receiveShadow = true; ext.add(floor);
+    var wr = rb(8.2, WALL_H, 0.45, 0.06, 0xf5c24f); at(wr, cx + 0.2, WALL_H / 2, -0.22); ext.add(wr);
+    var wb = rb(8.24, 0.55, 0.5, 0.06, 0x2f9a8c); at(wb, cx + 0.2, 0.275, -0.22); ext.add(wb);
+    var wc = rb(8.5, 0.24, 0.72, 0.08, 0xd9532c); at(wc, cx + 0.2, WALL_H + 0.08, -0.22); ext.add(wc);
+    var pil = rb(0.62, WALL_H + 0.3, 0.62, 0.08, 0xb9772e); at(pil, X1 + 0.1, (WALL_H + 0.3) / 2, -0.2); ext.add(pil);
+    [14.2, 17.8].forEach(function (u) {
+      var g = new THREE.Group();
+      var pane = box(1.3, 1.0, 0.06, 0x24324f, { emissive: 0x3a2a10 }); g.add(pane);
+      var glow = box(0.62, 0.9, 0.07, 0xffd98a, { emissive: 0xffc866 }); g.add(glow);
+      var shL = box(0.34, 1.0, 0.09, 0x2f9a8c); at(shL, -0.5, 0, 0.02); g.add(shL);
+      var shR = box(0.34, 1.0, 0.09, 0x2f9a8c); at(shR, 0.5, 0, 0.02); g.add(shR);
+      var sill = rb(1.5, 0.1, 0.22, 0.03, 0xd9532c); at(sill, 0, -0.58, 0.08); g.add(sill);
+      g.position.set(u, 1.55, 0.04); ext.add(g);
+    });
+    [13.4, 16.0, 19.0].forEach(function (u) {
+      var pv = new THREE.Group();
+      var rope = cyl(0.012, 0.012, 0.3, 0xffd24a, 6); at(rope, 0, -0.15, 0); pv.add(rope);
+      var body = sph(0.27, 0xe8352a, { emissive: 0xc2261b }); body.scale.set(1, 1.2, 1); at(body, 0, -0.64, 0); pv.add(body);
+      var tas = cyl(0.015, 0.015, 0.22, 0xffd24a, 6); at(tas, 0, -1.12, 0); pv.add(tas);
+      pv.position.set(u, WALL_H - 0.05, 0.45);
+      pv.userData = { side: 'R', ph: Math.random() * 6, keep: true };
+      ext.add(pv); S.lanterns.push(pv);
+    });
+    function lw(x0, x1, z0, z1) {
+      var w = x1 - x0, d = z1 - z0;
+      var m = rb(w, 0.42, d, 0.05, 0xf5c24f); at(m, (x0 + x1) / 2, 0.21, (z0 + z1) / 2); ext.add(m);
+      var cap = rb(w + 0.06, 0.1, d + 0.06, 0.04, 0x2f9a8c); at(cap, (x0 + x1) / 2, 0.45, (z0 + z1) / 2); ext.add(cap);
+      S.obstacles.push({ x0: x0, x1: x1, z0: z0, z1: z1 });
+    }
+    lw(X1 - 0.15, X1 + 0.15, 0, ROWS_IN + 0.15);
+    lw(X0, X1, ROWS_IN - 0.15, ROWS_IN + 0.15);
+    // bỏ tường thấp ở giữa để thông hai khu
+    if (S.eastWall) {
+      S.scene.remove(S.eastWall.g);
+      var oi = S.obstacles.indexOf(S.eastWall.ob);
+      if (oi >= 0) S.obstacles.splice(oi, 1);
+      S.eastWall = null;
+    }
+    mergeStatic(ext);
+    S.sun.position.x += 4; S.sun.target.position.x += 4;
+  }
+
   function placeItem(id, animate) {
     if (S.placed[id]) return;
     var it = DEF[id], g = null;
+    if (it.kind === 'expand') { applyExpansion(); S.placed[id] = []; if (animate) burst(it.x, 0.8, it.z); return; }
     if (it.kind === 'sign') { refreshSign(); S.placed[id] = []; return; }
     if (it.kind === 'stove') {
       g = makeStove();
@@ -750,7 +846,11 @@
 
   function visibleIds() {
     var out = [];
-    for (var i = 0; i < ITEMS.length && out.length < 3; i++) if (!S.bought[ITEMS[i].id]) out.push(ITEMS[i].id);
+    for (var i = 0; i < ITEMS.length && out.length < 3; i++) {
+      var it = ITEMS[i];
+      if (S.bought[it.id] || (it.req && !S.bought[it.req])) continue;
+      out.push(it.id);
+    }
     return out;
   }
 
@@ -1032,7 +1132,7 @@
   function updateService(dt) {
     var pp = S.pl.position, i;
     S.pick -= dt;
-    if (S.pick <= 0 && S.carry.length < 3) {
+    if (S.pick <= 0 && S.carry.length < 3 + ownerLv('carry')) {
       for (var id in S.st) {
         var st = S.st[id];
         if (!st.ready.length || dist2(pp, st.px, st.pz) >= 1.35 * 1.35) continue;
@@ -1251,7 +1351,7 @@
   }
   function finishEat(cu) {
     var d = DD[cu.dish];
-    var amt = Math.round(d.price * (0.85 + 0.3 * cu.served) * (S.bought.counter ? 1.15 : 1) * (1 + 0.05 * lvl('cashier')));
+    var amt = Math.round(d.price * (0.85 + 0.3 * cu.served) * (S.bought.counter ? 1.15 : 1) * (1 + 0.05 * lvl('cashier')) * (1 + 0.04 * ownerLv('tip')));
     S.data.sold[cu.dish] = (S.data.sold[cu.dish] || 0) + 1;
     if (cu.food) {
       var df = makeFood('dirty'); df.position.copy(cu.food.position); df.rotation.y = cu.food.rotation.y;
@@ -1267,7 +1367,7 @@
     leave(cu, false);
   }
   function updateCustomers(dt) {
-    var can = S.bought.stove && S.seats.length > 0 && S.customers.length < MAX_CUSTOMERS && freeSeats().length > 0 && cookable().length > 0;
+    var can = S.bought.stove && S.seats.length > 0 && S.customers.length < S.seats.length && freeSeats().length > 0 && cookable().length > 0;
     if (can) {
       S.spawnT -= dt;
       if (S.spawnT <= 0) { spawnCustomer(); S.spawnT = (5.5 + Math.random() * 3.5) / (1 + 0.1 * lvl('host')); }
@@ -1343,6 +1443,7 @@
     cashier: { x: 1.95, z: 7.0 }, host: { x: 7.7, z: 8.4 }, shipper: { x: 10.2, z: 4.0 } };
   var ST_Z = 8.2, MAX_LV = 5;
   function roleOf(id) { for (var i = 0; i < ROLES.length; i++) if (ROLES[i].id === id) return ROLES[i]; return null; }
+  function ownerLv(k) { return (S && S.data && S.data.owner && S.data.owner[k]) || 0; }
   function lvl(id) { return (S && S.data && S.data.staff && S.data.staff[id]) || 0; }
   function hireCost(id) { var r = roleOf(id), L = lvl(id); return L === 0 ? r.base : Math.round(r.base * 1.5 * L); }
   function wageOf(id) { return 3 * lvl(id); }
@@ -1732,7 +1833,8 @@
     if (mag > 0) {
       // Joystick trên màn hình -> hướng trong thế giới (camera nhìn chéo 45 độ)
       var vx = (jx + jy) * 0.7071, vz = (jy - jx) * 0.7071;
-      var nx = p.x + vx * SPEED * dt, nz = p.z + vz * SPEED * dt;
+      var sp2 = SPEED * (1 + 0.08 * ownerLv('spd'));
+      var nx = p.x + vx * sp2 * dt, nz = p.z + vz * sp2 * dt;
       if (!blockedAt(nx, p.z)) p.x = nx;
       if (!blockedAt(p.x, nz)) p.z = nz;
       faceTo(pl, vx, vz, 0.25);
@@ -1803,6 +1905,16 @@
   };
   Game.step = function (dt) { if (S) update(dt); };
   Game.blocked = function (x, z) { return blockedAt(x, z); };
+  Game.looks = LK;
+  Game.setLook = function (look) {
+    if (!S) return;
+    S.data.look = look;
+    var old = S.pl, g = makeChar(lookOpts(look));
+    g.position.copy(old.position); g.rotation.y = old.rotation.y;
+    S.scene.remove(old); S.pl = g; S.scene.add(g);
+    S.carryG = new THREE.Group(); S.carryG.position.set(0, 0.62, 0.38); g.add(S.carryG);
+    S.carryKey = null;
+  };
   Game.roles = ROLES;
   Game.staffInfo = function (id) {
     var r = roleOf(id), sf = S && S.staff[id];
