@@ -35,7 +35,8 @@
       ing_bread: 'Ổ bánh mì', ing_rice: 'Gạo', ing_meat: 'Thịt', ing_veg: 'Rau', ing_noodle: 'Bún phở', ing_tea: 'Trà',
       item_fridge: 'Tủ kho', market: 'Nhập hàng',
       hint_pick: '👉 Lại gần bếp để lấy món đã nấu', hint_serve: '👉 Bưng món tới đúng bàn khách gọi',
-      hint_restock: '👉 Hết nguyên liệu! Ra vỉa hè, đứng lên ô Nhập hàng', rescue: 'Bà Tư gửi ít gạo và trà giúp con!'
+      hint_restock: '👉 Hết nguyên liệu! Ra vỉa hè, đứng lên ô Nhập hàng', rescue: 'Bà Tư gửi ít gạo và trà giúp con!',
+      shop_name: 'Tên quán', shop_save: 'Lưu tên quán', shop_ok: 'Đã đặt tên quán!', shop_bad: 'Tên quán cần 2-20 ký tự và không dùng từ không phù hợp.', shop_first: 'Hãy đặt tên cho quán của bạn!'
     },
     en: {
       nav_home: 'Shop', nav_staff: 'Staff', nav_menu: 'Menu', nav_quest: 'Quests', nav_shop: 'Store',
@@ -71,7 +72,8 @@
       ing_bread: 'Baguette', ing_rice: 'Rice', ing_meat: 'Meat', ing_veg: 'Greens', ing_noodle: 'Noodles', ing_tea: 'Tea',
       item_fridge: 'Storage fridge', market: 'Restock',
       hint_pick: '👉 Walk up to the stove to pick up cooked dishes', hint_serve: '👉 Carry the dish to the table that ordered it',
-      hint_restock: '👉 Out of ingredients! Go to the sidewalk and stand on Restock', rescue: 'Grandma Tu sent some rice and tea to help!'
+      hint_restock: '👉 Out of ingredients! Go to the sidewalk and stand on Restock', rescue: 'Grandma Tu sent some rice and tea to help!',
+      shop_name: 'Restaurant name', shop_save: 'Save name', shop_ok: 'Restaurant named!', shop_bad: 'Name needs 2-20 characters and no inappropriate words.', shop_first: 'Give your restaurant a name!'
     }
   };
 

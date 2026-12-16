@@ -211,6 +211,14 @@
 
   function statusText(k) { return window.t(k); }
 
+  function applyIcons() {
+    var cs = document.querySelectorAll('#cur .ic');
+    if (cs[0]) cs[0].innerHTML = Icons.html('coin', 24);
+    if (cs[1]) cs[1].innerHTML = Icons.html('gem', 24);
+    var bs = document.querySelectorAll('#nav button');
+    for (var i = 0; i < bs.length; i++) bs[i].querySelector('i').innerHTML = Icons.html(bs[i].getAttribute('data-tab'), 28);
+  }
+
   function startGame(s) {
     if (started) return;
     started = true;
@@ -238,6 +246,9 @@
     Game.notify = toast;
     Game.start(Save.data);
     if (firstQ) toast(window.t('q_detected', { q: window.t('q_' + st.q) }));
+    applyIcons();
+    Icons.onload = function () { applyIcons(); if (panelName) renderPanel(); };
+    if (!Save.data.shop) { openPanel('profile'); toast(window.t('shop_first')); }
     Save.start(function () { Game.snapshot(); });
     if (Save.tampered) toast('Phát hiện bản lưu bị sửa, đã dùng bản sao lưu.');
   }
@@ -285,15 +296,15 @@
     var t = window.t, d = Save.data, cap = Game.cap(), h = '<p class="sec">' + t('menu_dishes') + '</p>';
     Game.dishes.forEach(function (x) {
       var open = Game.unlocked(x), need = '';
-      for (var k in x.need) need += Game.ings[k].icon + x.need[k] + ' ';
-      h += '<div class="item' + (open ? '' : ' lock') + '"><div class="ico">' + x.icon + '</div><div class="grow"><b>' + t('dish_' + x.id) + '</b>' +
+      for (var k in x.need) need += Icons.html(k, 16) + x.need[k] + ' ';
+      h += '<div class="item' + (open ? '' : ' lock') + '"><div class="ico">' + Icons.html(x.id, 38) + '</div><div class="grow"><b>' + t('dish_' + x.id) + '</b>' +
         '<small>' + need + '· ⏱ ' + x.time + ' ' + t('secs') + (open ? ' · ' + t('sold_n', { n: fmt((d.sold || {})[x.id] || 0) }) : '') + '</small></div>' +
         (open ? '<b class="price">💰 ' + x.price + '</b>' : '<span class="tag">🔒 ' + t('need_' + x.st) + '</span>') + '</div>';
     });
     h += '<p class="sec">' + t('menu_stock') + '</p>';
     Game.ingIds.forEach(function (k) {
       var n = (d.inv || {})[k] || 0, pc = Math.min(100, Math.round(n / cap * 100));
-      h += itemRow(Game.ings[k].icon, t('ing_' + k), '<i class="bar2"><b class="' + (n ? '' : 'z') + '" style="width:' + pc + '%"></b></i>', '<b class="price">' + n + '/' + cap + '</b>');
+      h += itemRow(Icons.html(k, 34), t('ing_' + k), '<i class="bar2"><b class="' + (n ? '' : 'z') + '" style="width:' + pc + '%"></b></i>', '<b class="price">' + n + '/' + cap + '</b>');
     });
     return h + '<p class="note2">' + t('menu_cap', { n: 6 }) + '</p>';
   }
@@ -368,6 +379,9 @@
       return '<div class="prof"><div class="bigavatar">🧑‍🍳</div><b>' + esc(d.name) + '</b><span>' + t('role') + '</span>' +
         '<small>' + modeTxt + '</small></div>' +
         itemRow('⭐', t('stars'), fmt(d.stars), '') +
+        '<div class="row"><span>' + t('shop_name') + '</span></div>' +
+        '<input id="inShop" class="shopin" type="text" maxlength="20" placeholder="Quán Việt" value="' + esc(d.shop || '') + '">' +
+        '<button class="btn primary" type="button" data-act="shopsave">' + t('shop_save') + '</button>' +
         '<p class="soonmsg">' + t('customize_soon') + '</p>';
     }
     return '';
@@ -460,6 +474,11 @@
     } else if (act === 'sound') {
       Sound.on = v === '1'; Save.data.settings.sound = Sound.on; Save.write();
       renderPanel(); Sound.play('click');
+    } else if (act === 'shopsave') {
+      var nm = ($('inShop').value || '').trim().replace(/\s+/g, ' ');
+      if (nm.length < 2 || nm.length > 20 || badName(nm)) { toast(window.t('shop_bad')); Sound.play('error'); return; }
+      Save.data.shop = nm; Game.setShopName(nm); Save.write();
+      toast(window.t('shop_ok')); Sound.play('buy'); renderPanel();
     } else if (act === 'quality') {
       Save.data.settings.q = v; Save.data.settings.qAuto = false;
       Game.setAuto(false); Game.setQuality(v); Save.write();

@@ -41,7 +41,7 @@
     return {
       v: 3, name: name || 'Chủ quán', money: 500, gems: 20, stars: 0,
       pos: { c: 6, r: 6 }, bought: {}, settings: { lang: 'vi', sound: true, q: null, qAuto: true },
-      daily: { date: '', streak: 0 }, inv: { bread: 6, rice: 6, meat: 6, veg: 6, noodle: 4, tea: 6 }, sold: {}, maxT: 0, t: 0
+      daily: { date: '', streak: 0 }, inv: { bread: 6, rice: 6, meat: 6, veg: 6, noodle: 4, tea: 6 }, sold: {}, shop: null, maxT: 0, t: 0
     };
   };
 
@@ -66,6 +66,7 @@
       d.inv[k] = isFinite(n) && n >= 0 ? Math.min(99, Math.floor(n)) : def.inv[k];
     });
     if (!d.sold || typeof d.sold !== 'object') d.sold = {};
+    if (typeof d.shop !== 'string' || !d.shop.trim()) d.shop = null; else d.shop = d.shop.trim().slice(0, 20);
     d.v = 3;
     return d;
   };

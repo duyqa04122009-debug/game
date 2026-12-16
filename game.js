@@ -205,14 +205,19 @@
     g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y);
     g.closePath();
   }
-  function signTexture() {
+  function signTexture(name) {
     var cv = document.createElement('canvas');
     cv.width = 512; cv.height = 128;
     var g = cv.getContext('2d');
     g.fillStyle = '#c92d24'; roundRect(g, 4, 4, 504, 120, 22); g.fill();
     g.strokeStyle = '#ffd24a'; g.lineWidth = 8; roundRect(g, 10, 10, 492, 108, 18); g.stroke();
-    g.fillStyle = '#ffd24a'; g.font = 'bold 66px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('QUÁN VIỆT', 256, 68);
+    var txt = String(name || 'Quán Việt').toUpperCase();
+    var px = 66;
+    g.font = 'bold ' + px + 'px Georgia, serif';
+    var w = g.measureText ? g.measureText(txt).width : 0;
+    if (w > 440) { px = Math.max(26, Math.floor(px * 440 / w)); g.font = 'bold ' + px + 'px Georgia, serif'; }
+    g.fillStyle = '#ffd24a'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(txt, 256, 68);
     var tex = new THREE.CanvasTexture(cv);
     if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
@@ -357,6 +362,58 @@
     return g;
   }
 
+  // ---------- Món ăn 3D (dựng một lần, gộp thành 1 mesh, nhân bản khi dùng) ----------
+  var FOOD_CACHE = {};
+  function buildFood(id) {
+    var g = new THREE.Group(), p;
+    function add(m, x, y, z, rz) { at(m, x, y, z); if (rz) m.rotation.z = rz; g.add(m); return m; }
+    function bowl(col, rim) {
+      add(cyl(0.17, 0.1, 0.11, col, 16), 0, 0.055, 0);
+      add(cyl(0.178, 0.178, 0.025, rim, 16), 0, 0.11, 0);
+    }
+    function plate() { add(cyl(0.22, 0.18, 0.03, 0xffffff, 18), 0, 0.015, 0); }
+    if (id === 'banhmi') {
+      plate();
+      add(rb(0.36, 0.11, 0.13, 0.05, 0xe0a850), 0, 0.1, 0, 0.12);
+      add(rb(0.32, 0.03, 0.11, 0.01, 0x5fbf4a), 0, 0.16, 0, 0.12);
+      add(rb(0.3, 0.03, 0.08, 0.01, 0xc4553a), 0.01, 0.185, 0, 0.12);
+    } else if (id === 'xoi') {
+      bowl(0xfff6dc, 0xe8453c);
+      p = sph(0.15, 0xfffaf0); p.scale.set(1, 0.62, 1); add(p, 0, 0.13, 0);
+      [[-0.05, 0.2, 0.03], [0.05, 0.19, -0.04], [0.02, 0.21, 0.06]].forEach(function (q) { add(sph(0.028, 0xf5c24f), q[0], q[1], q[2]); });
+    } else if (id === 'trada') {
+      add(cyl(0.095, 0.07, 0.24, 0xffd98a, 14), 0, 0.12, 0);
+      add(rb(0.07, 0.07, 0.07, 0.015, 0xffffff), -0.03, 0.25, 0.01, 0.3);
+      add(rb(0.06, 0.06, 0.06, 0.015, 0xeaf6ff), 0.04, 0.25, -0.02, -0.2);
+      add(cyl(0.012, 0.012, 0.26, 0xe8453c, 6), 0.03, 0.3, 0, -0.25);
+    } else if (id === 'pho') {
+      bowl(0xffffff, 0x4aa0ff);
+      add(cyl(0.155, 0.155, 0.012, 0xc98a4a, 16), 0, 0.115, 0);
+      p = sph(0.12, 0xfff2cf); p.scale.set(1, 0.35, 1); add(p, 0, 0.125, 0);
+      add(rb(0.09, 0.012, 0.06, 0.005, 0xd9483b), -0.05, 0.15, 0.03, 0.1);
+      add(rb(0.09, 0.012, 0.06, 0.005, 0xd9483b), 0.05, 0.15, -0.02, -0.1);
+      add(sph(0.03, 0x4fb04a), 0.02, 0.16, 0.06); add(sph(0.03, 0x4fb04a), -0.06, 0.155, -0.05);
+    } else if (id === 'buncha') {
+      plate();
+      p = sph(0.11, 0xfff2cf); p.scale.set(1, 0.45, 1); add(p, -0.06, 0.06, 0);
+      [[0.09, 0.07, 0.07], [0.12, 0.07, -0.05], [0.04, 0.07, -0.1]].forEach(function (q) { add(sph(0.05, 0x8a4a22), q[0], q[1], q[2]); });
+      add(sph(0.03, 0x4fb04a), -0.1, 0.12, 0.06); add(sph(0.03, 0x4fb04a), -0.02, 0.12, 0.08);
+    } else {
+      plate();
+      p = sph(0.13, 0xfffaf0); p.scale.set(1, 0.55, 1); add(p, -0.06, 0.07, 0.02);
+      add(rb(0.17, 0.035, 0.11, 0.012, 0xa5612c), 0.09, 0.06, -0.03, 0.08);
+      add(cyl(0.04, 0.04, 0.012, 0x7fd36a, 10), 0.0, 0.05, 0.13); add(cyl(0.04, 0.04, 0.012, 0x7fd36a, 10), 0.08, 0.05, 0.12);
+    }
+    var ms = []; g.traverse(function (o) { if (o.isMesh) ms.push(o); });
+    collapseColored(g, ms);
+    return g;
+  }
+  function makeFood(id) {
+    var tpl = FOOD_CACHE[id] || (FOOD_CACHE[id] = buildFood(id));
+    return tpl.clone();
+  }
+  function ico(n, sz) { return window.Icons ? Icons.html(n, sz) : ''; }
+
   // ---------- Trạng thái chính ----------
   var S = null;
 
@@ -410,7 +467,7 @@
     pushOut();
     S.plTag = mkLabel('name', '');
     S.plTag.textContent = data.name || '';
-    S.carryLbl = mkLabel('bubble rdy', ''); S.carryLbl.style.display = 'none';
+    S.carryG = new THREE.Group(); S.carryG.position.set(0, 0.62, 0.38); S.pl.add(S.carryG);
     S.camT.set(S.pl.position.x, 0, S.pl.position.z);
     S.walkPh = 0; S.faceY = 0;
 
@@ -528,7 +585,7 @@
     var sg = new THREE.Group(); sg.position.set(6, 2.0, 0.16); sg.userData.keep = true;
     var frame = rb(3.7, 0.95, 0.16, 0.07, 0x8a5a34); sg.add(frame);
     var board = rb(3.4, 0.72, 0.18, 0.06, 0x6b4426); sg.add(board);
-    var face = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.85), new THREE.MeshBasicMaterial({ map: signTexture(), transparent: true }));
+    var face = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.85), new THREE.MeshBasicMaterial({ map: signTexture(S.data.shop), transparent: true }));
     at(face, 0, 0, 0.096); sg.add(face);
     [-1.3, 1.3].forEach(function (cx) { var ch = cyl(0.025, 0.025, 0.5, 0xffd24a, 6); at(ch, cx, 0.7, -0.05); sg.add(ch); });
     scene.add(sg);
@@ -872,7 +929,7 @@
     if (M.lblT <= 0) {
       M.lblT = 0.4;
       var iv = S.data.inv, h = '';
-      ING_IDS.forEach(function (k) { var n = iv[k] || 0; h += '<span class="' + (n ? '' : 'z') + '">' + ING[k].icon + n + '</span> '; });
+      ING_IDS.forEach(function (k) { var n = iv[k] || 0; h += '<span class="' + (n ? '' : 'z') + '">' + ico(k, 16) + n + '</span> '; });
       M.sc.innerHTML = h;
     }
   }
@@ -880,8 +937,21 @@
   // ---------- Bếp: nhận đơn, nấu, món ra ----------
   function initStation(id) {
     if (S.st[id]) return;
-    var st = { id: id, cooking: null, ready: [], rkey: '', ring: mkLabel('ring', ''), rdy: mkLabel('bubble rdy', '') };
-    st.ring.style.display = 'none'; st.rdy.style.display = 'none';
+    var it = DEF[id];
+    var st = { id: id, cooking: null, ready: [], rkey: '', ring: mkLabel('ring', '') };
+    st.ring.style.display = 'none';
+    // bàn nhỏ để món ra, đặt phía trước bếp
+    var pg = new THREE.Group();
+    var top = cyl(0.34, 0.34, 0.06, 0xb8814c, 18); at(top, 0, 0.78, 0); pg.add(top);
+    var rim = cyl(0.36, 0.36, 0.02, 0xe8453c, 18); at(rim, 0, 0.815, 0); pg.add(rim);
+    var stem = cyl(0.05, 0.05, 0.72, 0x7a4b2a, 8); at(stem, 0, 0.38, 0); pg.add(stem);
+    var base = cyl(0.2, 0.22, 0.04, 0x5a3820, 14); at(base, 0, 0.02, 0); pg.add(base);
+    mergeStatic(pg);
+    st.slots = new THREE.Group(); st.slots.position.y = 0.83; pg.add(st.slots);
+    st.px = it.x + 0.95; st.pz = it.z;
+    pg.position.set(st.px, 0, st.pz);
+    S.scene.add(pg);
+    S.obstacles.push({ x0: st.px - 0.3, x1: st.px + 0.3, z0: st.pz - 0.3, z1: st.pz + 0.3 });
     S.st[id] = st;
   }
   function updateKitchen(dt) {
@@ -895,7 +965,7 @@
           var ti = S.tickets.indexOf(ck.tk);
           if (ti >= 0) S.tickets.splice(ti, 1);
           st.cooking = null;
-          floatText(it.x, 1.7, it.z, ck.dish.icon, '');
+          floatText(st.px, 1.5, st.pz, '✔', '');
           if (window.Sound) Sound.play('click');
         }
       }
@@ -922,10 +992,13 @@
       var key = st.ready.join(',');
       if (key !== st.rkey) {
         st.rkey = key;
-        st.rdy.textContent = st.ready.map(function (d) { return DD[d].icon; }).join('');
-        st.rdy.style.display = key ? '' : 'none';
+        while (st.slots.children.length) st.slots.remove(st.slots.children[0]);
+        var SL = [[0, -0.14], [-0.13, 0.1], [0.13, 0.1]];
+        st.ready.forEach(function (d, n) {
+          var f = makeFood(d); f.position.set(SL[n][0], 0, SL[n][1]); f.scale.setScalar(0.95);
+          st.slots.add(f);
+        });
       }
-      if (key) place(st.rdy, it.x, 2.35, it.z);
     }
   }
 
@@ -937,6 +1010,11 @@
       cu.tk = null;
     }
     cu.state = 'eat';
+    var tb0 = DEF[cu.seat.table];
+    cu.food = makeFood(cu.dish);
+    cu.food.position.set(tb0.x + cu.seat.side * 0.3, 0.81, tb0.z);
+    cu.food.rotation.y = cu.seat.side * 1.2;
+    S.scene.add(cu.food);
     cu.timer = 3.5 + Math.random() * 2;
     cu.served = Math.max(0, cu.pat / cu.patMax);
     setBubble(cu, '😋', '');
@@ -949,7 +1027,7 @@
     if (S.pick <= 0 && S.carry.length < 3) {
       for (var id in S.st) {
         var st = S.st[id], it = DEF[id];
-        if (st.ready.length && dist2(pp, it.x, it.z) < 1.4 * 1.4) {
+        if (st.ready.length && dist2(pp, st.px, st.pz) < 1.35 * 1.35) {
           S.carry.push(st.ready.shift());
           S.pick = 0.25;
           if (window.Sound) Sound.play('click');
@@ -969,13 +1047,15 @@
         serve(cu);
       }
     }
-    var ck = S.carry.map(function (d) { return DD[d].icon; }).join('');
+    var ck = S.carry.join(',');
     if (ck !== S.carryKey) {
       S.carryKey = ck;
-      S.carryLbl.textContent = ck;
-      S.carryLbl.style.display = ck ? '' : 'none';
+      while (S.carryG.children.length) S.carryG.remove(S.carryG.children[0]);
+      S.carry.forEach(function (d, i) {
+        var f = makeFood(d); f.scale.setScalar(1.25); f.position.set(0, i * 0.2, 0); f.rotation.y = i * 0.5;
+        S.carryG.add(f);
+      });
     }
-    if (ck) place(S.carryLbl, pp.x, 2.5, pp.z);
   }
 
   // ---------- Tiền bay ----------
@@ -1070,7 +1150,7 @@
     var cz = seat.z + 1.2;
     S.customers.push({
       g: g, x: sx, z: sz, seat: seat, state: 'in', i: 0, ph: Math.random() * 6, timer: 0, bubble: null, pb: null,
-      dish: null, tk: null, pat: 0, patMax: 55, served: 0, pbw: -1, shFlag: false,
+      dish: null, tk: null, food: null, pat: 0, patMax: 55, served: 0, pbw: -1, shFlag: false,
       path: [{ x: LANE, z: 10.3 }, { x: LANE, z: cz }, { x: seat.x, z: cz }, { x: seat.x, z: seat.z }]
     });
   }
@@ -1115,7 +1195,7 @@
     cu.dish = d.id; cu.pat = cu.patMax;
     cu.tk = { dish: d.id, cooking: false, short: false };
     S.tickets.push(cu.tk);
-    setBubble(cu, '<span class="em">' + d.icon + '</span><i class="pb"><b></b></i>', '');
+    setBubble(cu, '<span class="em">' + ico(d.id, 30) + '</span><i class="pb"><b></b></i>', '');
     cu.state = 'wait';
     if (window.Sound) Sound.play('click');
   }
@@ -1132,6 +1212,7 @@
       changed();
     }
     dropBubble(cu);
+    if (cu.food) { S.scene.remove(cu.food); cu.food = null; }
     cu.state = 'out';
     cu.seat.taken = false;
     setPose(cu.g, 'walk', 0);
@@ -1272,6 +1353,7 @@
     } else {
       setPose(pl, 'idle', 0);
     }
+    if (S.carry.length) { pl.userData.armL.rotation.x = -1.25; pl.userData.armR.rotation.x = -1.25; }
 
     updateSpots(dt);
     updateCustomers(dt);
@@ -1320,6 +1402,14 @@
     Game.data.pos = { c: Math.round(S.pl.position.x * 100) / 100, r: Math.round(S.pl.position.z * 100) / 100 };
   };
   Game.relabel = relabel;
+  Game.setShopName = function (n) {
+    if (!S) return;
+    S.data.shop = n;
+    var old = S.signFace.material.map;
+    S.signFace.material.map = signTexture(n);
+    S.signFace.material.needsUpdate = true;
+    if (old && old.dispose) old.dispose();
+  };
   Game.step = function (dt) { if (S) update(dt); };
   Game.blocked = function (x, z) { return blockedAt(x, z); };
   Game.dishes = DISHES; Game.ings = ING; Game.ingIds = ING_IDS;
