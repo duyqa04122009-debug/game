@@ -207,6 +207,7 @@
     $('valMoney').textContent = fmt(Save.data.money);
     $('valGem').textContent = fmt(Save.data.gems);
     $('avStar').textContent = fmt(Save.data.stars);
+    $('btnProfile').querySelector('span').textContent = AVATARS[Save.data.avatar || 0];
   }
 
   function statusText(k) { return window.t(k); }
@@ -244,11 +245,13 @@
       if (panelName === 'settings') renderPanel();
     };
     Game.notify = toast;
+    Game.dayKey = dayKey;
     Game.start(Save.data);
     if (firstQ) toast(window.t('q_detected', { q: window.t('q_' + st.q) }));
     applyIcons();
     Icons.onload = function () { applyIcons(); if (panelName) renderPanel(); };
     if (!Save.data.shop) { openPanel('profile'); toast(window.t('shop_first')); }
+    else if (!Save.data.story.intro) { Save.data.story.intro = 1; Save.write(); openStory('story_intro'); }
     Save.start(function () { Game.snapshot(); });
     if (Save.tampered) toast('Phát hiện bản lưu bị sửa, đã dùng bản sao lưu.');
   }
@@ -307,6 +310,81 @@
       h += itemRow(Icons.html(k, 34), t('ing_' + k), '<i class="bar2"><b class="' + (n ? '' : 'z') + '" style="width:' + pc + '%"></b></i>', '<b class="price">' + n + '/' + cap + '</b>');
     });
     return h + '<p class="note2">' + t('menu_cap', { n: 6 }) + '</p>';
+  }
+
+  // ---------- Avatar, nhiệm vụ ngày, huy hiệu ----------
+  var AVATARS = ['🧑‍🍳', '👩‍🍳', '👨‍🍳', '🐱', '🐶', '🐼', '🦊', '🐯', '🐰', '🐸', '🐲', '👑'];
+  var AV_NEED = [0, 0, 0, 0, 0, 0, 10, 25, 50, 100, 200, 500];   // số sao cần để mở avatar
+  var QUESTS = [
+    { k: 'serve', n: 10, g: 2, m: 100 },
+    { k: 'serve', n: 25, g: 4, m: 0 },
+    { k: 'earn', n: 1000, g: 3, m: 200 }
+  ];
+  var BADGES = [
+    { id: 'first', f: function (d) { return d.stats.served >= 1; } },
+    { id: 's50', f: function (d) { return d.stats.served >= 50; } },
+    { id: 's500', f: function (d) { return d.stats.served >= 500; } },
+    { id: 'm5k', f: function (d) { return d.stats.earned >= 5000; } },
+    { id: 'm100k', f: function (d) { return d.stats.earned >= 100000; } },
+    { id: 'star50', f: function (d) { return d.stars >= 50; } },
+    { id: 'team', f: function (d) { return Object.keys(d.staff || {}).length >= 6; } },
+    { id: 'big', f: function (d) { return !!d.bought.expand; } },
+    { id: 'fashion', f: function (d) { return Object.keys(d.wardrobe || {}).length >= 3; } }
+  ];
+  var STORY = [
+    { k: 'stove', n: 1, f: function (d) { return d.bought.stove ? 1 : 0; }, g: 1, m: 0 },
+    { k: 'serve5', n: 5, f: function (d) { return d.stats.served; }, g: 2, m: 100 },
+    { k: 'tables', n: 3, f: function (d) { return ['table1', 'table2', 'table3'].filter(function (k) { return d.bought[k]; }).length; }, g: 2, m: 150 },
+    { k: 'staff1', n: 1, f: function (d) { return Object.keys(d.staff || {}).length; }, g: 3, m: 200 },
+    { k: 'earn5k', n: 5000, f: function (d) { return d.stats.earned; }, g: 5, m: 500 }
+  ];
+  var storyMsg = '';
+  function openStory(key) { storyMsg = key; openPanel('story'); }
+  function storyHtml() {
+    var t = window.t;
+    return '<div class="prof"><div class="bigavatar">👵</div><b>' + t('story_title') + '</b></div><p class="speech">' + t(storyMsg) + '</p>' +
+      '<button class="btn primary" type="button" data-act="storyclose">' + t('story_continue') + '</button>';
+  }
+  function storyBlock() {
+    var t = window.t, d = Save.data, s = d.story;
+    var h = '<p class="sec">📖 ' + t('story_ch1') + ' (' + Math.min(s.step, STORY.length) + '/' + STORY.length + ')</p>';
+    if (s.step >= STORY.length) return h + '<p class="note2">' + t('story_end') + '</p>';
+    var x = STORY[s.step], cur = Math.min(x.f(d), x.n), ok = cur >= x.n;
+    return h + itemRow('👵', t('so_' + x.k), '<i class="bar2"><b style="width:' + Math.round(cur / x.n * 100) + '%"></b></i>' + fmt(cur) + '/' + fmt(x.n) + ' · 💎' + x.g + (x.m ? ' 💰' + x.m : ''),
+      ok ? '<button class="btn mini primary" data-act="storyclaim">' + t('daily_claim') + '</button>' : '<span class="tag">🔒</span>');
+  }
+  function qdToday() {
+    var q = Save.data.qd, dk = dayKey(Date.now());
+    if (q.date !== dk) { q.date = dk; q.serve = 0; q.earn = 0; q.claim = [0, 0, 0]; }
+    return q;
+  }
+  function avatarHtml() {
+    var t = window.t, d = Save.data, cur = d.avatar || 0;
+    return '<p class="sec">' + t('avatar') + '</p><div class="chips">' + AVATARS.map(function (a, i) {
+      var lock = d.stars < AV_NEED[i];
+      return '<button type="button" class="chip av' + (cur === i ? ' on' : '') + (lock ? ' lock' : '') + '" data-act="avatar" data-v="' + i + '"><span>' + a + '</span>' + (lock ? '<small>⭐' + AV_NEED[i] + '</small>' : '') + '</button>';
+    }).join('') + '</div>';
+  }
+  function questHtml() {
+    var t = window.t, d = Save.data, q = qdToday();
+    var done = d.daily.date === dayKey(Date.now());
+    var nextStreak = done ? d.daily.streak : ((d.daily.date === dayKey(Date.now() - 864e5)) ? d.daily.streak + 1 : 1);
+    var g = Math.min(2 + nextStreak, 9), m = 100 * Math.min(nextStreak, 7);
+    var h = storyBlock() + itemRow('📅', t('daily_title'), t('daily_reward', { g: g, m: fmt(m) }) + '<br>' + t('streak', { n: d.daily.streak }),
+      done ? '<button class="btn mini" disabled>' + t('daily_done') + '</button>' : '<button class="btn mini primary" data-act="daily">' + t('daily_claim') + '</button>');
+    h += '<p class="sec">' + t('quest_today') + '</p>';
+    QUESTS.forEach(function (x, i) {
+      var cur = Math.min(q[x.k], x.n), ok = cur >= x.n;
+      h += itemRow('🎯', t('qs_' + x.k, { n: fmt(x.n) }),
+        '<i class="bar2"><b style="width:' + Math.round(cur / x.n * 100) + '%"></b></i>' + fmt(cur) + '/' + fmt(x.n) + ' · 💎' + x.g + (x.m ? ' 💰' + x.m : ''),
+        q.claim[i] ? '<span class="tag">✔</span>' : (ok ? '<button class="btn mini primary" data-act="qclaim" data-v="' + i + '">' + t('daily_claim') + '</button>' : '<span class="tag">🔒</span>'));
+    });
+    var n = 0, bh = '';
+    BADGES.forEach(function (b) {
+      var on = b.f(d); if (on) n++;
+      bh += '<div class="badge' + (on ? ' on' : '') + '"><span>' + (on ? '🏅' : '🔒') + '</span><small>' + t('bd_' + b.id) + '</small></div>';
+    });
+    return h + '<p class="sec">' + t('badges') + ' ' + n + '/' + BADGES.length + '</p><div class="badges">' + bh + '</div>';
   }
 
   var UPC = { spd: { max: 5, base: 250 }, carry: { max: 2, base: 600 }, tip: { max: 5, base: 300 } };
@@ -391,14 +469,8 @@
     if (panelName === 'staff') return staffHtml();
     if (panelName === 'menu') return menuHtml();
 
-    if (panelName === 'quest') {
-      var done = d.daily.date === dayKey(Date.now());
-      var nextStreak = done ? d.daily.streak : ((d.daily.date === dayKey(Date.now() - 864e5)) ? d.daily.streak + 1 : 1);
-      var g = Math.min(2 + nextStreak, 9), m = 100 * Math.min(nextStreak, 7);
-      return itemRow('📅', t('daily_title'), t('daily_reward', { g: g, m: fmt(m) }) + '<br>' + t('streak', { n: d.daily.streak }),
-        done ? '<button class="btn mini" disabled>' + t('daily_done') + '</button>' : '<button class="btn mini primary" data-act="daily">' + t('daily_claim') + '</button>') +
-        '<p class="soonmsg">' + t('quest_more') + '</p>';
-    }
+    if (panelName === 'quest') return questHtml();
+    if (panelName === 'story') return storyHtml();
 
     if (panelName === 'shop') {
       var h = '<div class="subtabs">';
@@ -441,9 +513,10 @@
 
     if (panelName === 'profile') {
       var modeTxt = t('mode_' + (s.mode === 'guest' ? 'guest' : (s.mode === 'local' ? 'local' : 'account')));
-      return '<div class="prof"><div class="bigavatar">🧑‍🍳</div><b>' + esc(d.name) + '</b><span>' + t('role') + '</span>' +
+      return '<div class="prof"><div class="bigavatar">' + AVATARS[d.avatar || 0] + '</div><b>' + esc(d.name) + '</b><span>' + t('role') + '</span>' +
         '<small>' + modeTxt + '</small></div>' +
         itemRow('⭐', t('stars'), fmt(d.stars), '') +
+        avatarHtml() +
         '<div class="row"><span>' + t('shop_name') + '</span></div>' +
         '<input id="inShop" class="shopin" type="text" maxlength="20" placeholder="Quán Việt" value="' + esc(d.shop || '') + '">' +
         '<button class="btn primary" type="button" data-act="shopsave">' + t('shop_save') + '</button>' +
@@ -452,7 +525,7 @@
     return '';
   }
 
-  var TITLES = { staff: 'staff_title', menu: 'menu_title', quest: 'quest_title', shop: 'shop_title', settings: 'settings_title', profile: 'profile_title' };
+  var TITLES = { staff: 'staff_title', menu: 'menu_title', quest: 'quest_title', shop: 'shop_title', settings: 'settings_title', profile: 'profile_title', story: 'story_title' };
 
   function renderPanel() {
     if (!panelName) return;
@@ -539,6 +612,23 @@
     } else if (act === 'sound') {
       Sound.on = v === '1'; Save.data.settings.sound = Sound.on; Save.write();
       renderPanel(); Sound.play('click');
+    } else if (act === 'storyclaim') {
+      var sx = STORY[Save.data.story.step];
+      if (!sx || sx.f(Save.data) < sx.n) return;
+      Save.data.story.step++; Save.data.gems += sx.g; Save.data.money += sx.m;
+      setHud(); Save.write(); Sound.play('claim');
+      openStory(Save.data.story.step >= STORY.length ? 'story_end' : 'sd_' + sx.k);
+    } else if (act === 'storyclose') {
+      closePanel();
+    } else if (act === 'avatar') {
+      var ai = Number(v);
+      if (Save.data.stars < AV_NEED[ai]) { toast(window.t('av_locked', { n: AV_NEED[ai] })); Sound.play('error'); return; }
+      Save.data.avatar = ai; setHud(); Save.write(); Sound.play('click'); renderPanel();
+    } else if (act === 'qclaim') {
+      var qi = Number(v), q = qdToday(), X = QUESTS[qi];
+      if (!X || q.claim[qi] || q[X.k] < X.n) return;
+      q.claim[qi] = 1; Save.data.gems += X.g; Save.data.money += X.m;
+      setHud(); Save.write(); Sound.play('claim'); toast(window.t('daily_got', { g: X.g, m: X.m })); renderPanel();
     } else if (act === 'look') {
       doLook(el.getAttribute('data-k'), v);
     } else if (act === 'ownup') {
@@ -548,6 +638,7 @@
       if (nm.length < 2 || nm.length > 20 || badName(nm)) { toast(window.t('shop_bad')); Sound.play('error'); return; }
       Save.data.shop = nm; Game.setShopName(nm); Save.write();
       toast(window.t('shop_ok')); Sound.play('buy'); renderPanel();
+      if (!Save.data.story.intro) { Save.data.story.intro = 1; Save.write(); openStory('story_intro'); }
     } else if (act === 'quality') {
       Save.data.settings.q = v; Save.data.settings.qAuto = false;
       Game.setAuto(false); Game.setQuality(v); Save.write();

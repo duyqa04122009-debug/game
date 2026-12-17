@@ -50,7 +50,20 @@
       up_spd: 'Chạy nhanh', up_carry: 'Bưng nhiều', up_tip: 'Hút khách (tiền boa)',
       up_spd_d: 'Chạy nhanh hơn 8% mỗi cấp.', up_carry_d: 'Bưng thêm 1 món mỗi cấp (tối đa 5).', up_tip_d: 'Tiền khách trả thêm 4% mỗi cấp.',
       up_max: 'Tối đa', up_ok: 'Đã nâng cấp!', look_ok: 'Đã đổi trang phục!', no_gems: 'Không đủ kim cương',
-      expand_hint: 'Mở rộng quán để có thêm 4 bàn'
+      expand_hint: 'Mở rộng quán để có thêm 4 bàn',
+      quest_today: 'Nhiệm vụ hôm nay', qs_serve: 'Phục vụ {n} khách', qs_earn: 'Kiếm {n} tiền', badges: 'Huy hiệu',
+      bd_first: 'Khách đầu tiên', bd_s50: '50 khách', bd_s500: '500 khách', bd_m5k: 'Kiếm 5.000', bd_m100k: 'Kiếm 100.000',
+      bd_star50: '50 sao', bd_team: 'Đủ đội ngũ', bd_big: 'Quán mở rộng', bd_fashion: 'Chủ thời trang',
+      avatar: 'Ảnh đại diện', av_locked: 'Cần {n} sao để mở',
+      story_title: 'Bà Tư', story_ch1: 'Chương 1: Hà Nội', story_continue: 'Tiếp tục',
+      story_end: 'Chương 1 xong rồi con! Quán mình đã đứng vững giữa phố cổ. Chương 2 ở Huế sẽ sớm mở, bà đợi con ở đó nhé.',
+      story_intro: 'Con à, bà Tư đây. Bà để lại cho con quán nhỏ trong phố cổ Hà Nội này. Giữ lấy hương vị Việt, từng bát phở, từng ổ bánh mì. Bà sẽ chỉ đường cho con từng bước.',
+      so_stove: 'Mở quán: mua Bếp', so_serve5: 'Phục vụ 5 khách đầu tiên', so_tables: 'Có 3 bàn trong quán', so_staff1: 'Thuê nhân viên đầu tiên', so_earn5k: 'Kiếm tổng cộng 5.000 tiền',
+      sd_stove: 'Có bếp rồi, quán mình bắt đầu thơm lên rồi đó. Khách sẽ tới ngay thôi.',
+      sd_serve5: 'Năm vị khách đầu tiên! Nhớ bưng đúng món, đúng bàn nhé con.',
+      sd_tables: 'Ba cái bàn, quán ra dáng rồi. Đông khách thì đừng quên nhập hàng và dọn bàn.',
+      sd_staff1: 'Có người phụ giúp, con đỡ vất vả hơn rồi. Biết dùng người là biết làm quán.',
+      sd_earn5k: 'Năm nghìn đồng đầu tiên con tự kiếm được, bà tự hào lắm. Khách quý như nhà phê bình hay du khách cũng sẽ ghé, hãy phục vụ thật chu đáo.'
     },
     en: {
       nav_home: 'Shop', nav_staff: 'Staff', nav_menu: 'Menu', nav_quest: 'Quests', nav_shop: 'Store',
@@ -101,7 +114,20 @@
       up_spd: 'Run speed', up_carry: 'Carry more', up_tip: 'Charm (tips)',
       up_spd_d: 'Run 8% faster per level.', up_carry_d: 'Carry 1 more dish per level (max 5).', up_tip_d: 'Guests pay 4% more per level.',
       up_max: 'Max', up_ok: 'Upgraded!', look_ok: 'Outfit changed!', no_gems: 'Not enough gems',
-      expand_hint: 'Expand the shop for 4 more tables'
+      expand_hint: 'Expand the shop for 4 more tables',
+      quest_today: "Today's quests", qs_serve: 'Serve {n} guests', qs_earn: 'Earn {n} coins', badges: 'Badges',
+      bd_first: 'First guest', bd_s50: '50 guests', bd_s500: '500 guests', bd_m5k: 'Earn 5,000', bd_m100k: 'Earn 100,000',
+      bd_star50: '50 stars', bd_team: 'Full team', bd_big: 'Expanded shop', bd_fashion: 'Fashion owner',
+      avatar: 'Avatar', av_locked: 'Needs {n} stars to unlock',
+      story_title: 'Grandma Tu', story_ch1: 'Chapter 1: Hanoi', story_continue: 'Continue',
+      story_end: 'Chapter 1 done, dear! Our shop stands strong in the Old Quarter. Chapter 2 in Hue opens soon, I will wait for you there.',
+      story_intro: 'Dear, it is Grandma Tu. I left you this little shop in the Hanoi Old Quarter. Keep the Vietnamese flavor alive, every bowl of pho, every banh mi. I will guide you step by step.',
+      so_stove: 'Open up: buy the Stove', so_serve5: 'Serve your first 5 guests', so_tables: 'Have 3 tables in the shop', so_staff1: 'Hire your first helper', so_earn5k: 'Earn 5,000 in total',
+      sd_stove: 'We have a stove, the shop smells wonderful now. Guests will come soon.',
+      sd_serve5: 'Your first five guests! Remember to carry the right dish to the right table.',
+      sd_tables: 'Three tables, now it looks like a real shop. When it gets busy, keep restocking and cleaning.',
+      sd_staff1: 'A helper at last, much easier. Knowing how to lead people is knowing how to run a shop.',
+      sd_earn5k: 'Your first five thousand, I am so proud. Special guests like critics and tourists will drop by, serve them with great care.'
     }
   };
 

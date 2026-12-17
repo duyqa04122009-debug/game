@@ -318,6 +318,11 @@
     { shirt: 0x4a86e8, pants: 0x2b3252, hair: 0x4a3322 }
   ];
 
+  // Khách đặc biệt: nhà phê bình (trả x2, +3 sao) và du khách (trả x2,5, +2 sao)
+  var VIP_LOOKS = {
+    critic: { shirt: 0x1b1b2b, pants: 0x111111, hat: 'straw', hatc: 0x2a2a3a, hair: 0x2a2230 },
+    tourist: { shirt: 0xff8a3d, pants: 0x2f5fd0, hat: 'nonla', hatc: 0xfff2a8, hair: 0x4a3322, pack: 0x2f8f83 }
+  };
   var LK = {
     outfits: [{ id: 'apron', p: 0 }, { id: 'baba', p: 400 }, { id: 'aodai', p: 600 }, { id: 'aodaigold', g: 40 }],
     hats: [{ id: 'nonla', p: 0 }, { id: 'none', p: 0 }, { id: 'khanran', p: 150 }, { id: 'straw', p: 250 }, { id: 'chef', g: 20 }],
@@ -490,7 +495,7 @@
     S = {
       stage: stage, labels: labels, renderer: renderer, scene: scene, camera: camera, data: data,
       bought: data.bought, obstacles: [], seats: [], customers: [], spots: {}, placed: {}, lanterns: [], flames: [],
-      particles: [], pops: [], staff: {}, hpads: {}, wageT: 0, st: {}, tickets: [], carry: [], carryKey: null, coins: [], coinSnd: 0, pick: 0, mk: null, hintKey: null,
+      particles: [], pops: [], vipT: 0, cat: null, staff: {}, hpads: {}, wageT: 0, st: {}, tickets: [], carry: [], carryKey: null, coins: [], coinSnd: 0, pick: 0, mk: null, hintKey: null,
       sun: sun, qLevel: qlv, q: Q0, auto: !!(data.settings && data.settings.qAuto), fps: 0, fpsN: 0, fpsT: 0, warm: 2, hintT: 0, rescueT: 0,
       t: 0, spawnT: 2, W: 1, H: 1, camT: new THREE.Vector3(6, 0, 6), v3: new THREE.Vector3()
     };
@@ -504,6 +509,7 @@
     refreshSign();
     buildMarket();
     ROLES.forEach(function (r) { if (lvl(r.id) > 0) addStaff(r.id); });
+    buildCat();
 
     // Chủ quán
     var pos = data.pos || { c: 6, r: 6 };
@@ -1273,13 +1279,15 @@
     var seat = free[Math.floor(Math.random() * free.length)];
     seat.taken = true;
     var sx = LANE + (Math.random() * 2 - 1) * 1.6, sz = 13.8;
-    var g = makeChar(CUSTOMER_LOOKS[Math.floor(Math.random() * CUSTOMER_LOOKS.length)]);
+    var vip = null;
+    if (S.t - S.vipT > 90 && Math.random() < 0.3) { vip = Math.random() < 0.5 ? 'critic' : 'tourist'; S.vipT = S.t; }
+    var g = makeChar(vip ? VIP_LOOKS[vip] : CUSTOMER_LOOKS[Math.floor(Math.random() * CUSTOMER_LOOKS.length)]);
     g.position.set(sx, 0, sz);
     S.scene.add(g);
     var cz = seat.z + 1.2;
     S.customers.push({
       g: g, x: sx, z: sz, seat: seat, state: 'in', i: 0, ph: Math.random() * 6, timer: 0, bubble: null, pb: null,
-      dish: null, tk: null, food: null, assigned: null, pat: 0, patMax: Math.round(55 * hostPat()), served: 0, pbw: -1, shFlag: false,
+      vip: vip, dish: null, tk: null, food: null, assigned: null, pat: 0, patMax: Math.round(55 * hostPat() * (vip ? 1.4 : 1)), served: 0, pbw: -1, shFlag: false,
       path: [{ x: LANE, z: 10.3 }, { x: LANE, z: cz }, { x: seat.x, z: cz }, { x: seat.x, z: seat.z }]
     });
   }
@@ -1320,11 +1328,12 @@
   }
   function startOrder(cu) {
     var d = chooseDish();
+    if (d && cu.vip) { var pl = cookable().sort(function (a, b) { return b.price - a.price; }); d = pl[0]; }
     if (!d) { leave(cu, false); return; }
     cu.dish = d.id; cu.pat = cu.patMax;
     cu.tk = { dish: d.id, cooking: false, short: false };
     S.tickets.push(cu.tk);
-    setBubble(cu, '<span class="em">' + ico(d.id, 30) + '</span><i class="pb"><b></b></i>', '');
+    setBubble(cu, (cu.vip ? '<span class="em">👑</span>' : '') + '<span class="em">' + ico(d.id, 30) + '</span><i class="pb"><b></b></i>', '');
     cu.state = 'wait';
     if (window.Sound) Sound.play('click');
   }
@@ -1335,8 +1344,9 @@
       cu.tk = null;
     }
     if (angry) {
-      S.data.stars = Math.max(0, S.data.stars - 1);
-      floatText(cu.x, 2.3, cu.z, '😡 -1⭐', 'neg');
+      var loss = cu.vip === 'critic' ? 3 : 1;
+      S.data.stars = Math.max(0, S.data.stars - loss);
+      floatText(cu.x, 2.3, cu.z, '😡 -' + loss + '⭐', 'neg');
       if (window.Sound) Sound.play('error');
       changed();
     }
@@ -1349,10 +1359,17 @@
     cu.path = [{ x: cu.seat.x, z: cz }, { x: LANE, z: cz }, { x: LANE, z: 10.3 }, { x: LANE + (Math.random() * 2 - 1) * 1.6, z: 13.9 }];
     cu.i = 0;
   }
+  // Ghi tiến độ nhiệm vụ ngày và thống kê huy hiệu
+  function track(amt) {
+    var q = S.data.qd, st = S.data.stats, dk = typeof Game.dayKey === 'function' ? Game.dayKey(Date.now()) : '';
+    if (q.date !== dk) { q.date = dk; q.serve = 0; q.earn = 0; q.claim = [0, 0, 0]; }
+    q.serve++; q.earn += amt; st.served++; st.earned += amt;
+  }
   function finishEat(cu) {
     var d = DD[cu.dish];
-    var amt = Math.round(d.price * (0.85 + 0.3 * cu.served) * (S.bought.counter ? 1.15 : 1) * (1 + 0.05 * lvl('cashier')) * (1 + 0.04 * ownerLv('tip')));
+    var amt = Math.round(d.price * (0.85 + 0.3 * cu.served) * (S.bought.counter ? 1.15 : 1) * (1 + 0.05 * lvl('cashier')) * (1 + 0.04 * ownerLv('tip')) * (cu.vip === 'tourist' ? 2.5 : (cu.vip === 'critic' ? 2 : 1)));
     S.data.sold[cu.dish] = (S.data.sold[cu.dish] || 0) + 1;
+    track(amt);
     if (cu.food) {
       var df = makeFood('dirty'); df.position.copy(cu.food.position); df.rotation.y = cu.food.rotation.y;
       S.scene.add(df); cu.seat.dirty = true; cu.seat.dirtyG = df; cu.seat.claimed = false; cu.seat.cleanT = 0;
@@ -1360,8 +1377,9 @@
     floatText(cu.x, 2.1, cu.z, '+' + amt, 'pos');
     spawnCoins(cu.x, cu.z, amt);
     if (cu.served > 0.4) {
-      S.data.stars = Math.min(100000, S.data.stars + 1);
-      floatText(cu.x, 2.6, cu.z, '+1⭐', 'pos');
+      var gain = cu.vip === 'critic' ? 3 : (cu.vip === 'tourist' ? 2 : 1);
+      S.data.stars = Math.min(100000, S.data.stars + gain);
+      floatText(cu.x, 2.6, cu.z, '+' + gain + '⭐', 'pos');
     }
     changed();
     leave(cu, false);
@@ -1776,6 +1794,60 @@
     }
   }
 
+  // ---------- Mèo Mướp ----------
+  function buildCat() {
+    var g = new THREE.Group(), o = 0xf29a3a;
+    function add(m, x, y, z) { at(m, x, y, z); g.add(m); return m; }
+    add(rb(0.26, 0.26, 0.5, 0.1, o), 0, 0.28, 0);
+    add(sph(0.16, o), 0, 0.4, 0.3);
+    add(rb(0.05, 0.12, 0.05, 0.02, o), 0.09, 0.56, 0.26);
+    add(rb(0.05, 0.12, 0.05, 0.02, o), -0.09, 0.56, 0.26);
+    add(sph(0.025, 0x222222), 0.07, 0.43, 0.44); add(sph(0.025, 0x222222), -0.07, 0.43, 0.44);
+    add(sph(0.02, 0xff8a9a), 0, 0.38, 0.46);
+    [[0.09, 0.15], [-0.09, 0.15], [0.09, -0.15], [-0.09, -0.15]].forEach(function (p) { add(rb(0.09, 0.16, 0.09, 0.03, 0xffe6c8), p[0], 0.08, p[1]); });
+    var tail = add(cyl(0.03, 0.03, 0.4, o, 8), 0, 0.42, -0.36); tail.rotation.x = -0.9;
+    add(rb(0.28, 0.04, 0.1, 0.02, 0xc96f1c), 0, 0.42, 0.0);
+    var ms = []; g.traverse(function (q) { if (q.isMesh) ms.push(q); });
+    collapseColored(g, ms);
+    g.visible = false;
+    g.position.set(6.6, 0, 7.4);
+    S.scene.add(g);
+    S.cat = { g: g, x: 6.6, z: 7.4, tx: 6.6, tz: 7.4, wait: 2, gift: -999 };
+  }
+  function catTarget(c) {
+    for (var i = 0; i < 12; i++) {
+      var x = 3 + Math.random() * (COLS - 4), z = 1 + Math.random() * 7;
+      if (!blockedAt(x, z)) { c.tx = x; c.tz = z; return; }
+    }
+    c.tx = c.x; c.tz = c.z;
+  }
+  function updateCat(dt) {
+    var c = S.cat;
+    if (!c) return;
+    c.g.visible = !!S.bought.stove;
+    if (!c.g.visible) return;
+    if (c.wait > 0) {
+      c.wait -= dt;
+      if (c.wait <= 0) catTarget(c);
+    } else {
+      var dx = c.tx - c.x, dz = c.tz - c.z, d = Math.sqrt(dx * dx + dz * dz), st = 1.0 * dt;
+      if (d <= st) { c.wait = 2 + Math.random() * 5; }
+      else {
+        var nx = c.x + dx / d * st, nz = c.z + dz / d * st;
+        if (blockedAt(nx, nz)) { c.wait = 0.4; }
+        else { c.x = nx; c.z = nz; faceTo(c.g, dx, dz, 0.2); }
+      }
+    }
+    c.g.position.set(c.x, 0.015 * Math.sin(S.t * (c.wait > 0 ? 2 : 10)), c.z);
+    // Mướp tặng quà nhỏ khi chủ quán lại gần (mỗi 100 giây một lần)
+    if (S.t - c.gift > 100 && dist2(S.pl.position, c.x, c.z) < 1.3 * 1.3) {
+      c.gift = S.t;
+      credit(25);
+      floatText(c.x, 1.3, c.z, '🐱 +25', 'pos');
+      if (window.Sound) Sound.play('coin');
+    }
+  }
+
   // ---------- Điều khiển ----------
   var keys = {};
   function setupKeys() {
@@ -1854,6 +1926,7 @@
     updateStaff(dt);
     updateHirePads(dt);
     updateWages(dt);
+    updateCat(dt);
     updateHud(dt);
 
     // hiệu ứng

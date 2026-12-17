@@ -1,18 +1,18 @@
-QUAN VIET TYCOON - GIAI DOAN 5: NHAN VAT CHU + MO RONG QUAN
+QUAN VIET TYCOON - GIAI DOAN 6+7: AVATAR, NHIEM VU, HUY HIEU, COT TRUYEN, KHACH DAC BIET, MEO MUOP
 
 CACH CAP NHAT (da co ban cu tren GitHub):
 1) Giai nen zip. Vao repo GitHub > Add file > Upload files > chon TAT CA file vua giai nen
    (KHONG chon firebase-config.js neu ban da dien Firebase; khong chon thu muc icons/ neu ban da bo anh vao).
-2) Firebase > Firestore Database > Rules: dan lai noi dung firestore.rules moi > Publish
-   (them truong trang phuc, nang cap chu quan).
+   Neu ban da tu dan code Giai doan 6 bang tay thi cu upload de ghi de, khong sao.
+2) Firebase > Firestore Database > Rules: dan lai noi dung firestore.rules moi > Publish.
 3) Doi 1-2 phut, dong han trang roi mo lai.
 
-NHAN VAT CHU (bam avatar goc trai tren):
-- Trang phuc: ao (tap de, ao ba ba, ao dai, ao dai vang), mu (non la, khan ran, mu coi, mu bep, khong mu),
-  mau toc, mau ao. Do co gia: mua bang tien hoac kim cuong, mua 1 lan dung mai.
-- Nang cap bang tien: Chay nhanh (+8% moi cap, toi da 5), Bung nhieu (+1 mon moi cap, toi da bung 5 mon), Hut khach (+4% tien khach tra moi cap, toi da 5).
-
-MO RONG QUAN:
-- Mua xong Ban 4, se hien o "Mo rong quan" (1500) o phia dong. Dung len de mo them mot khu ben phai.
-- Khu moi co them 4 ban (Ban 5-8), khong gian rong hon, 8 cho ngoi moi. Tu do toi da 16 khach cung luc.
-- Tu lanh kho da duoc doi cho (goc tren ben phai) de nhuong loi di.
+CO GI MOI:
+- Avatar: bam avatar goc trai tren de doi (12 hinh, hinh sau mo khi du sao).
+- Nhiem vu ngay (nut Nhiem vu): 3 nhiem vu moi ngay, nhan kim cuong/tien.
+- Huy hieu: 9 huy hieu tu mo khi dat moc.
+- Cot truyen "Di san cua ba Tu", Chuong 1 Ha Noi: 5 buoc, moi buoc co loi ba Tu va thuong.
+  Dat ten quan xong ba Tu se chao ban.
+- Khach dac biet: nha phe binh (tra x2, +3 sao, nhung bo ve thi tru 3 sao) va du khach (tra x2,5, +2 sao).
+  Ho co mien vuong tren bong goi mon, kien nhan hon va luon goi mon dat nhat.
+- Meo Muop di dao trong quan; lai gan meo, moi 100 giay no tang ban 25 tien.

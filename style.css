@@ -374,3 +374,14 @@ input:focus{border-color:var(--orange)}
 .chip small{display:block;font-size:11px;font-weight:700}
 .chip .dot{display:block;width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
 .btn.small{padding:6px 10px;font-size:13px;min-width:0;width:auto}
+
+/* Huy hiệu và avatar */
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.badge{background:rgba(0,0,0,.12);border-radius:14px;padding:8px 4px;text-align:center;opacity:.6}
+.badge.on{background:linear-gradient(#fff3c4,#ffd36a);opacity:1;color:#7a3a00}
+.badge span{display:block;font-size:26px}
+.badge small{font-size:11px;font-weight:800}
+.chip.av span{display:block;font-size:26px}
+
+/* Cốt truyện */
+.speech{background:#fff8e1;border:3px solid #ffb02e;border-radius:16px;padding:12px;color:#5a3300;font-weight:700;margin:8px 0;line-height:1.4}
