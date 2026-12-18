@@ -41,7 +41,7 @@
     return {
       v: 3, name: name || 'Chủ quán', money: 500, gems: 20, stars: 0,
       pos: { c: 6, r: 6 }, bought: {}, settings: { lang: 'vi', sound: true, q: null, qAuto: true },
-      daily: { date: '', streak: 0 }, inv: { bread: 6, rice: 6, meat: 6, veg: 6, noodle: 4, tea: 6 }, sold: {}, staff: {}, look: null, wardrobe: {}, owner: {}, shop: null, story: { step: 0, intro: 0 }, avatar: 0, qd: { date: '', serve: 0, earn: 0, claim: [0, 0, 0] }, stats: { served: 0, earned: 0 }, maxT: 0, t: 0
+      daily: { date: '', streak: 0 }, inv: { bread: 6, rice: 6, meat: 6, veg: 6, noodle: 4, tea: 6 }, sold: {}, staff: {}, look: null, wardrobe: {}, owner: {}, shop: null, story: { step: 0, intro: 0 }, avatar: 0, qd: { date: '', serve: 0, earn: 0, claim: [0, 0, 0] }, stats: { served: 0, earned: 0, rival: 0 }, maxT: 0, t: 0
     };
   };
 
@@ -92,13 +92,13 @@
     });
     if (typeof d.shop !== 'string' || !d.shop.trim()) d.shop = null; else d.shop = d.shop.trim().slice(0, 20);
     if (!d.story || typeof d.story !== 'object') d.story = {};
-    d.story = { step: Math.max(0, Math.min(5, Math.floor(Number(d.story.step)) || 0)), intro: d.story.intro ? 1 : 0 };
+    d.story = { step: Math.max(0, Math.min(10, Math.floor(Number(d.story.step)) || 0)), intro: d.story.intro ? 1 : 0 };
     d.avatar = Math.max(0, Math.min(11, Math.floor(Number(d.avatar)) || 0));
     if (!d.qd || typeof d.qd !== 'object') d.qd = {};
     d.qd = { date: String(d.qd.date || ''), serve: Math.max(0, Math.floor(Number(d.qd.serve)) || 0), earn: Math.max(0, Math.floor(Number(d.qd.earn)) || 0),
       claim: [0, 1, 2].map(function (i) { return d.qd.claim && d.qd.claim[i] ? 1 : 0; }) };
     if (!d.stats || typeof d.stats !== 'object') d.stats = {};
-    d.stats = { served: Math.max(0, Math.floor(Number(d.stats.served)) || 0), earned: Math.max(0, Math.floor(Number(d.stats.earned)) || 0) };
+    d.stats = { served: Math.max(0, Math.floor(Number(d.stats.served)) || 0), earned: Math.max(0, Math.floor(Number(d.stats.earned)) || 0), rival: Math.max(0, Math.floor(Number(d.stats.rival)) || 0) };
     d.v = 3;
     return d;
   };

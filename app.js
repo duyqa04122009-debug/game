@@ -302,7 +302,7 @@
       for (var k in x.need) need += Icons.html(k, 16) + x.need[k] + ' ';
       h += '<div class="item' + (open ? '' : ' lock') + '"><div class="ico">' + Icons.html(x.id, 38) + '</div><div class="grow"><b>' + t('dish_' + x.id) + '</b>' +
         '<small>' + need + '· ⏱ ' + x.time + ' ' + t('secs') + (open ? ' · ' + t('sold_n', { n: fmt((d.sold || {})[x.id] || 0) }) : '') + '</small></div>' +
-        (open ? '<b class="price">💰 ' + x.price + '</b>' : '<span class="tag">🔒 ' + t('need_' + x.st) + '</span>') + '</div>';
+        (open ? '<b class="price">💰 ' + x.price + '</b>' : '<span class="tag">🔒 ' + t(x.ch && d.story.step < 5 ? 'need_ch2' : 'need_' + x.st) + '</span>') + '</div>';
     });
     h += '<p class="sec">' + t('menu_stock') + '</p>';
     Game.ingIds.forEach(function (k) {
@@ -336,7 +336,12 @@
     { k: 'serve5', n: 5, f: function (d) { return d.stats.served; }, g: 2, m: 100 },
     { k: 'tables', n: 3, f: function (d) { return ['table1', 'table2', 'table3'].filter(function (k) { return d.bought[k]; }).length; }, g: 2, m: 150 },
     { k: 'staff1', n: 1, f: function (d) { return Object.keys(d.staff || {}).length; }, g: 3, m: 200 },
-    { k: 'earn5k', n: 5000, f: function (d) { return d.stats.earned; }, g: 5, m: 500 }
+    { k: 'earn5k', n: 5000, f: function (d) { return d.stats.earned; }, g: 5, m: 500 },
+    { k: 'hue1', n: 10, f: function (d) { return ((d.sold || {}).bunbo || 0) + ((d.sold || {}).banhbeo || 0); }, g: 3, m: 300 },
+    { k: 'hue2', n: 1, f: function (d) { return d.stats.rival || 0; }, g: 4, m: 400 },
+    { k: 'hue3', n: 6, f: function (d) { return ['table1', 'table2', 'table3', 'table4', 'table5', 'table6', 'table7', 'table8'].filter(function (k) { return d.bought[k]; }).length; }, g: 4, m: 500 },
+    { k: 'hue4', n: 3, f: function (d) { return (d.staff || {}).waiter || 0; }, g: 5, m: 600 },
+    { k: 'hue5', n: 50000, f: function (d) { return d.stats.earned; }, g: 10, m: 2000 }
   ];
   var storyMsg = '';
   function openStory(key) { storyMsg = key; openPanel('story'); }
@@ -347,8 +352,8 @@
   }
   function storyBlock() {
     var t = window.t, d = Save.data, s = d.story;
-    var h = '<p class="sec">📖 ' + t('story_ch1') + ' (' + Math.min(s.step, STORY.length) + '/' + STORY.length + ')</p>';
-    if (s.step >= STORY.length) return h + '<p class="note2">' + t('story_end') + '</p>';
+    var ch2 = s.step >= 5, h = '<p class="sec">📖 ' + t(ch2 ? 'story_ch2' : 'story_ch1') + ' (' + Math.min(s.step - (ch2 ? 5 : 0), 5) + '/5)</p>';
+    if (s.step >= STORY.length) return h + '<p class="note2">' + t('story_end2') + '</p>';
     var x = STORY[s.step], cur = Math.min(x.f(d), x.n), ok = cur >= x.n;
     return h + itemRow('👵', t('so_' + x.k), '<i class="bar2"><b style="width:' + Math.round(cur / x.n * 100) + '%"></b></i>' + fmt(cur) + '/' + fmt(x.n) + ' · 💎' + x.g + (x.m ? ' 💰' + x.m : ''),
       ok ? '<button class="btn mini primary" data-act="storyclaim">' + t('daily_claim') + '</button>' : '<span class="tag">🔒</span>');
@@ -617,7 +622,7 @@
       if (!sx || sx.f(Save.data) < sx.n) return;
       Save.data.story.step++; Save.data.gems += sx.g; Save.data.money += sx.m;
       setHud(); Save.write(); Sound.play('claim');
-      openStory(Save.data.story.step >= STORY.length ? 'story_end' : 'sd_' + sx.k);
+      openStory(Save.data.story.step === 5 ? 'story_end' : (Save.data.story.step >= STORY.length ? 'story_end2' : 'sd_' + sx.k));
     } else if (act === 'storyclose') {
       closePanel();
     } else if (act === 'avatar') {

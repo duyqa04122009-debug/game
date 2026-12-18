@@ -15,9 +15,9 @@
   // Mức đồ họa: pr = độ phân giải tối đa, sm = cỡ bản đồ bóng (0 = tắt bóng), shEvery = vẽ lại bóng mỗi n khung,
   // fps = giới hạn khung hình (0 = không giới hạn), minFps = dưới mức này thì tự hạ mức (khi bật tự chọn)
   var QUAL = {
-    low:  { pr: 1,   k: 0.9, sm: 0,    shEvery: 1, fps: 30, aa: false, seg: 2, sw: 10, sh: 8,  cs: 14, minFps: 0,  burst: 6, fx: false, rainN: 0 },
-    med:  { pr: 1.4, k: 1,   sm: 1024, shEvery: 2, fps: 0,  aa: true,  seg: 2, sw: 12, sh: 9,  cs: 18, minFps: 27, burst: 10, fx: true, rainN: 140 },
-    high: { pr: 2,   k: 1,   sm: 2048, shEvery: 1, fps: 0,  aa: true,  seg: 3, sw: 16, sh: 12, cs: 20, minFps: 28, burst: 12, fx: true, rainN: 300 }
+    low:  { pr: 1,   k: 0.9, sm: 0,    shEvery: 1, fps: 30, aa: false, seg: 2, sw: 10, sh: 8,  cs: 14, minFps: 0,  burst: 6, fx: false, rainN: 0, walk: 1, bikes: false },
+    med:  { pr: 1.4, k: 1,   sm: 1024, shEvery: 2, fps: 0,  aa: true,  seg: 2, sw: 12, sh: 9,  cs: 18, minFps: 27, burst: 10, fx: true, rainN: 140, walk: 2, bikes: true },
+    high: { pr: 2,   k: 1,   sm: 2048, shEvery: 1, fps: 0,  aa: true,  seg: 3, sw: 16, sh: 12, cs: 20, minFps: 28, burst: 12, fx: true, rainN: 300, walk: 3, bikes: true }
   };
   var RB_SEG = 3, SPH_W = 16, SPH_H = 12, CYL_MAX = 20;
 
@@ -33,7 +33,9 @@
     { id: 'trada',  st: 'stove', icon: '🧋', time: 2, price: 8,  need: { tea: 1 } },
     { id: 'pho',    st: 'pot',   icon: '🍜', time: 8, price: 48, need: { noodle: 1, meat: 1, veg: 1 } },
     { id: 'buncha', st: 'pot',   icon: '🍢', time: 9, price: 52, need: { noodle: 1, meat: 2 } },
-    { id: 'comtam', st: 'pot',   icon: '🍛', time: 7, price: 44, need: { rice: 1, meat: 1, veg: 1 } }
+    { id: 'comtam', st: 'pot',   icon: '🍛', time: 7, price: 44, need: { rice: 1, meat: 1, veg: 1 } },
+    { id: 'bunbo',  st: 'pot',   icon: '🍲', time: 9, price: 62, need: { noodle: 1, meat: 2, veg: 1 }, ch: 2 },
+    { id: 'banhbeo', st: 'stove', icon: '🥟', time: 5, price: 34, need: { rice: 1, veg: 1 }, ch: 2 }
   ];
   var DD = {};
   DISHES.forEach(function (d) { DD[d.id] = d; });
@@ -421,6 +423,18 @@
       add(rb(0.36, 0.11, 0.13, 0.05, 0xe0a850), 0, 0.1, 0, 0.12);
       add(rb(0.32, 0.03, 0.11, 0.01, 0x5fbf4a), 0, 0.16, 0, 0.12);
       add(rb(0.3, 0.03, 0.08, 0.01, 0xc4553a), 0.01, 0.185, 0, 0.12);
+    } else if (id === 'bunbo') {
+      bowl(0xffffff, 0xe8453c);
+      add(cyl(0.155, 0.155, 0.012, 0xd9482c, 16), 0, 0.115, 0);
+      p = sph(0.12, 0xfff2cf); p.scale.set(1, 0.35, 1); add(p, 0, 0.125, 0);
+      add(rb(0.09, 0.012, 0.06, 0.005, 0xb5483a), -0.05, 0.15, 0.03, 0.1);
+      add(sph(0.035, 0xc9202a), 0.05, 0.16, -0.03); add(sph(0.03, 0x4fb04a), -0.05, 0.155, -0.06);
+    } else if (id === 'banhbeo') {
+      [[-0.13, 0.08], [0.13, 0.08], [0, -0.12]].forEach(function (q) {
+        add(cyl(0.1, 0.09, 0.03, 0xffffff, 12), q[0], 0.02, q[1]);
+        var m2 = sph(0.07, 0xfff6e0); m2.scale.set(1, 0.4, 1); add(m2, q[0], 0.05, q[1]);
+        add(sph(0.03, 0xf48a7a), q[0], 0.075, q[1]);
+      });
     } else if (id === 'dirty') {
       plate();
       add(cyl(0.12, 0.08, 0.07, 0xf3ede0, 12), -0.04, 0.065, 0.02);
@@ -496,6 +510,7 @@
     S = {
       stage: stage, labels: labels, renderer: renderer, scene: scene, camera: camera, data: data,
       bought: data.bought, obstacles: [], seats: [], customers: [], spots: {}, placed: {}, lanterns: [], flames: [],
+      street: null, rival: { on: false, left: 0, next: 200, served: 0 },
       hemi: hemi, dayT: 0.35, rain: { on: false, amt: 0, next: 120 + Math.random() * 120, left: 0 }, steam: [], rainM: null, vig: null, envT: 0,
       particles: [], pops: [], vipT: 0, cat: null, staff: {}, hpads: {}, wageT: 0, st: {}, tickets: [], carry: [], carryKey: null, coins: [], coinSnd: 0, pick: 0, mk: null, hintKey: null,
       sun: sun, qLevel: qlv, q: Q0, auto: !!(data.settings && data.settings.qAuto), fps: 0, fpsN: 0, fpsT: 0, warm: 2, hintT: 0, rescueT: 0,
@@ -512,6 +527,8 @@
     buildMarket();
     ROLES.forEach(function (r) { if (lvl(r.id) > 0) addStaff(r.id); });
     buildCat();
+    buildStreet();
+    if (isTet()) { buildTet(); if (typeof Game.notify === 'function') Game.notify(tr('tet_hello')); }
 
     // Chủ quán
     var pos = data.pos || { c: 6, r: 6 };
@@ -982,6 +999,7 @@
   function capIng() { return S.bought.fridge ? 16 : 6; }
   function canCook(dish) {
     if (!S.bought[dish.st]) return false;
+    if (dish.ch && (S.data.story.step || 0) < 5) return false;
     var iv = S.data.inv;
     for (var k in dish.need) if ((iv[k] || 0) < dish.need[k]) return false;
     return true;
@@ -1248,6 +1266,7 @@
       else if (anyReady) key = 'hint_pick';
       else if (none) key = 'hint_restock';
       else if (!S.staff.cleaner && S.seats.some(function (q) { return q.dirty; })) key = 'hint_clean';
+      else if (S.rival.on) key = 'hint_rival';
       stuck = none && !anyReady && !S.carry.length && !S.tickets.length && S.data.money < 2;
     }
     if (key !== S.hintKey) {
@@ -1289,7 +1308,7 @@
     var cz = seat.z + 1.2;
     S.customers.push({
       g: g, x: sx, z: sz, seat: seat, state: 'in', i: 0, ph: Math.random() * 6, timer: 0, bubble: null, pb: null,
-      vip: vip, dish: null, tk: null, food: null, assigned: null, pat: 0, patMax: Math.round(55 * hostPat() * (vip ? 1.4 : 1)), served: 0, pbw: -1, shFlag: false,
+      vip: vip, dish: null, tk: null, food: null, assigned: null, pat: 0, patMax: Math.round(55 * hostPat() * (vip ? 1.4 : 1) * (S.rival.on ? 0.85 : 1)), served: 0, pbw: -1, shFlag: false,
       path: [{ x: LANE, z: 10.3 }, { x: LANE, z: cz }, { x: seat.x, z: cz }, { x: seat.x, z: seat.z }]
     });
   }
@@ -1379,6 +1398,7 @@
     floatText(cu.x, 2.1, cu.z, '+' + amt, 'pos');
     spawnCoins(cu.x, cu.z, amt);
     if (cu.served > 0.4) {
+      if (S.rival.on) S.rival.served++;
       var gain = cu.vip === 'critic' ? 3 : (cu.vip === 'tourist' ? 2 : 1);
       S.data.stars = Math.min(100000, S.data.stars + gain);
       floatText(cu.x, 2.6, cu.z, '+' + gain + '⭐', 'pos');
@@ -1390,7 +1410,7 @@
     var can = S.bought.stove && S.seats.length > 0 && S.customers.length < S.seats.length && freeSeats().length > 0 && cookable().length > 0;
     if (can) {
       S.spawnT -= dt;
-      if (S.spawnT <= 0) { spawnCustomer(); S.spawnT = (5.5 + Math.random() * 3.5) / (1 + 0.1 * lvl('host')); }
+      if (S.spawnT <= 0) { spawnCustomer(); S.spawnT = (5.5 + Math.random() * 3.5) / (1 + 0.1 * lvl('host')) * (S.rival.on ? 1.5 : 1); }
     }
     for (var i = S.customers.length - 1; i >= 0; i--) {
       var cu = S.customers[i];
@@ -1930,6 +1950,125 @@
     }
   }
 
+  // ---------- Đối thủ Ngon Express (từ Chương 2) ----------
+  function updateRival(dt) {
+    var R = S.rival;
+    if ((S.data.story.step || 0) < 5) return;
+    if (!R.on) {
+      R.next -= dt;
+      if (R.next <= 0) {
+        R.on = true; R.left = 70; R.served = 0;
+        if (typeof Game.notify === 'function') Game.notify(tr('rival_start'));
+      }
+      return;
+    }
+    R.left -= dt;
+    if (R.left > 0) return;
+    R.on = false; R.next = 200 + Math.random() * 120;
+    if (R.served >= 6) {
+      S.data.gems += 3;
+      S.data.stars = Math.min(100000, S.data.stars + 5);
+      S.data.stats.rival = (S.data.stats.rival || 0) + 1;
+      if (window.Sound) Sound.play('claim');
+      if (typeof Game.notify === 'function') Game.notify(tr('rival_win'));
+      changed();
+    } else if (typeof Game.notify === 'function') Game.notify(tr('rival_lose'));
+  }
+
+  // ---------- Phố xá: người đi đường và xe máy ----------
+  function makeBike(color) {
+    var g = new THREE.Group();
+    function add(m, x, y, z) { at(m, x, y, z); g.add(m); return m; }
+    add(rb(0.34, 0.3, 0.9, 0.1, color), 0, 0.38, 0);
+    add(rb(0.3, 0.5, 0.1, 0.03, 0x444444), 0, 0.5, 0.45);
+    add(rb(0.5, 0.06, 0.06, 0.02, 0x333333), 0, 0.8, 0.45);
+    add(rb(0.3, 0.1, 0.45, 0.04, 0x222222), 0, 0.58, -0.1);
+    add(sph(0.06, 0xffe680, { emissive: 0xffd24a }), 0, 0.64, 0.52);
+    [0.4, -0.4].forEach(function (z) { var w = cyl(0.26, 0.26, 0.12, 0x222222, 14); w.rotation.z = Math.PI / 2; add(w, 0, 0.26, z); });
+    mergeStatic(g);
+    return g;
+  }
+  function buildStreet() {
+    var st = { walkers: [], bikes: [], nextBike: 5 }, i;
+    for (i = 0; i < 3; i++) {
+      var g = makeChar(CUSTOMER_LOOKS[(i * 3 + 1) % CUSTOMER_LOOKS.length]);
+      g.position.set(i * 7 - 2, 0, 11.4);
+      S.scene.add(g);
+      st.walkers.push({ g: g, x: i * 7 - 2, dir: i % 2 ? 1 : -1, ph: Math.random() * 6, spd: 0.8 + Math.random() * 0.4 });
+    }
+    var colors = [0xe8453c, 0x4a86e8];
+    for (i = 0; i < 2; i++) {
+      var b = makeBike(colors[i]);
+      var rider = makeChar(CUSTOMER_LOOKS[(i * 4 + 2) % CUSTOMER_LOOKS.length]);
+      rider.scale.setScalar(0.72);
+      setPose(rider, 'sit', 0);
+      rider.position.set(0, 0.62, -0.1);
+      b.add(rider);
+      b.visible = false;
+      S.scene.add(b);
+      st.bikes.push({ g: b, x: 0, dir: 1, spd: 5, active: false, z: 12.6 });
+    }
+    S.street = st;
+  }
+  function updateStreet(dt) {
+    var st = S.street, q = S.q, i, lo = -4, hi = COLS + 4;
+    if (!st) return;
+    for (i = 0; i < st.walkers.length; i++) {
+      var w = st.walkers[i];
+      w.g.visible = i < q.walk;
+      if (!w.g.visible) continue;
+      w.x += w.dir * w.spd * dt;
+      if (w.x > hi) w.x = lo; else if (w.x < lo) w.x = hi;
+      w.ph += dt * 7;
+      w.g.position.x = w.x; w.g.position.z = 11.4;
+      w.g.rotation.y = w.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+      setPose(w.g, 'walk', w.ph);
+    }
+    if (!q.bikes) { for (i = 0; i < st.bikes.length; i++) { st.bikes[i].active = false; st.bikes[i].g.visible = false; } return; }
+    st.nextBike -= dt;
+    if (st.nextBike <= 0) {
+      for (i = 0; i < st.bikes.length; i++) {
+        var b0 = st.bikes[i];
+        if (b0.active) continue;
+        b0.active = true; b0.dir = Math.random() < 0.5 ? 1 : -1; b0.spd = 5 + Math.random() * 2;
+        b0.x = b0.dir > 0 ? lo - 2 : hi + 2; b0.z = b0.dir > 0 ? 12.5 : 13.3;
+        b0.g.visible = true;
+        break;
+      }
+      st.nextBike = 7 + Math.random() * 8;
+    }
+    for (i = 0; i < st.bikes.length; i++) {
+      var b = st.bikes[i];
+      if (!b.active) continue;
+      b.x += b.dir * b.spd * dt;
+      b.g.position.set(b.x, 0, b.z);
+      b.g.rotation.y = b.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+      if ((b.dir > 0 && b.x > hi + 2) || (b.dir < 0 && b.x < lo - 2)) { b.active = false; b.g.visible = false; }
+    }
+  }
+
+  // ---------- Trang trí Tết (20/1 đến 20/2, hoặc thêm ?tet=1 vào link để xem thử) ----------
+  function isTet() {
+    var d = new Date(), m = d.getMonth() + 1, day = d.getDate();
+    return /[?&]tet=1/.test(location.search) || (m === 1 && day >= 20) || (m === 2 && day <= 20);
+  }
+  function buildTet() {
+    [[11.4, 10.45], [4.6, 10.55]].forEach(function (p) {
+      var g = new THREE.Group();
+      var trunk = cyl(0.07, 0.1, 1.2, 0x6b4426, 8); at(trunk, 0, 0.6, 0); g.add(trunk);
+      var br1 = cyl(0.04, 0.05, 0.7, 0x6b4426, 6); br1.rotation.z = 0.7; at(br1, 0.25, 1.3, 0); g.add(br1);
+      var br2 = cyl(0.04, 0.05, 0.7, 0x6b4426, 6); br2.rotation.z = -0.7; at(br2, -0.25, 1.3, 0); g.add(br2);
+      for (var i = 0; i < 16; i++) {
+        var a = i * 2.4, r = 0.25 + (i % 4) * 0.12;
+        var fl = sph(0.1, 0xffd84a); at(fl, Math.cos(a) * r, 1.45 + (i % 5) * 0.14, Math.sin(a) * r); g.add(fl);
+      }
+      var pot = cyl(0.2, 0.15, 0.3, 0xc2451f, 12); at(pot, 0, 0.15, 0); g.add(pot);
+      g.position.set(p[0], 0, p[1]);
+      mergeStatic(g);
+      S.scene.add(g);
+    });
+  }
+
   // ---------- Mèo Mướp ----------
   function buildCat() {
     var g = new THREE.Group(), o = 0xf29a3a;
@@ -2065,6 +2204,8 @@
     updateCat(dt);
     updateEnv(dt);
     updateSteam(dt);
+    updateStreet(dt);
+    updateRival(dt);
     updateHud(dt);
 
     // hiệu ứng
@@ -2133,7 +2274,7 @@
   };
   Game.dishes = DISHES; Game.ings = ING; Game.ingIds = ING_IDS;
   Game.cap = function () { return S ? capIng() : 6; };
-  Game.unlocked = function (d) { return !!(S && S.bought[d.st]); };
+  Game.unlocked = function (d) { return !!(S && S.bought[d.st] && !(d.ch && S.data.story.step < 5)); };
   Game.setQuality = function (lv) { if (S && QUAL[lv]) applyQuality(lv); };
   Game.setAuto = function (b) { if (S) { S.auto = !!b; S.warm = 2; } };
   Game.quality = function () { return S ? S.qLevel : 'med'; };
