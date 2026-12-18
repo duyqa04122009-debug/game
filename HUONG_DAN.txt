@@ -1,18 +1,14 @@
-QUAN VIET TYCOON - GIAI DOAN 6+7: AVATAR, NHIEM VU, HUY HIEU, COT TRUYEN, KHACH DAC BIET, MEO MUOP
+QUAN VIET TYCOON - GIAI DOAN 8: NGAY DEM, TROI MUA, HOI NUOC (LAM DEP)
 
 CACH CAP NHAT (da co ban cu tren GitHub):
 1) Giai nen zip. Vao repo GitHub > Add file > Upload files > chon TAT CA file vua giai nen
    (KHONG chon firebase-config.js neu ban da dien Firebase; khong chon thu muc icons/ neu ban da bo anh vao).
-   Neu ban da tu dan code Giai doan 6 bang tay thi cu upload de ghi de, khong sao.
-2) Firebase > Firestore Database > Rules: dan lai noi dung firestore.rules moi > Publish.
+2) Khong can doi Firebase Rules o ban nay.
 3) Doi 1-2 phut, dong han trang roi mo lai.
 
 CO GI MOI:
-- Avatar: bam avatar goc trai tren de doi (12 hinh, hinh sau mo khi du sao).
-- Nhiem vu ngay (nut Nhiem vu): 3 nhiem vu moi ngay, nhan kim cuong/tien.
-- Huy hieu: 9 huy hieu tu mo khi dat moc.
-- Cot truyen "Di san cua ba Tu", Chuong 1 Ha Noi: 5 buoc, moi buoc co loi ba Tu va thuong.
-  Dat ten quan xong ba Tu se chao ban.
-- Khach dac biet: nha phe binh (tra x2, +3 sao, nhung bo ve thi tru 3 sao) va du khach (tra x2,5, +2 sao).
-  Ho co mien vuong tren bong goi mon, kien nhan hon va luon goi mon dat nhat.
-- Meo Muop di dao trong quan; lai gan meo, moi 100 giay no tang ban 25 tien.
+- Ngay dem: mot ngay dem dai khoang 7 phut. Sang vang am, trua sang, chieu cam, toi xanh tham.
+  Ve dem den long toa sang, vien man hinh toi nhe. Co o MOI muc do hoa (ke ca Thap).
+- Troi mua: thinh thoang troi mua 1-2 phut, anh sang xam di, hat mua roi. Chi co o muc do hoa Vua va Cao.
+- Hoi nuoc bay len tu bep/noi khi dang nau. Chi co o muc Vua va Cao.
+- May yeu: chon do hoa Thap de tat mua va hoi nuoc cho muot.

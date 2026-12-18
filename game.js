@@ -15,9 +15,9 @@
   // Mức đồ họa: pr = độ phân giải tối đa, sm = cỡ bản đồ bóng (0 = tắt bóng), shEvery = vẽ lại bóng mỗi n khung,
   // fps = giới hạn khung hình (0 = không giới hạn), minFps = dưới mức này thì tự hạ mức (khi bật tự chọn)
   var QUAL = {
-    low:  { pr: 1,   k: 0.9, sm: 0,    shEvery: 1, fps: 30, aa: false, seg: 2, sw: 10, sh: 8,  cs: 14, minFps: 0,  burst: 6 },
-    med:  { pr: 1.4, k: 1,   sm: 1024, shEvery: 2, fps: 0,  aa: true,  seg: 2, sw: 12, sh: 9,  cs: 18, minFps: 27, burst: 10 },
-    high: { pr: 2,   k: 1,   sm: 2048, shEvery: 1, fps: 0,  aa: true,  seg: 3, sw: 16, sh: 12, cs: 20, minFps: 28, burst: 12 }
+    low:  { pr: 1,   k: 0.9, sm: 0,    shEvery: 1, fps: 30, aa: false, seg: 2, sw: 10, sh: 8,  cs: 14, minFps: 0,  burst: 6, fx: false, rainN: 0 },
+    med:  { pr: 1.4, k: 1,   sm: 1024, shEvery: 2, fps: 0,  aa: true,  seg: 2, sw: 12, sh: 9,  cs: 18, minFps: 27, burst: 10, fx: true, rainN: 140 },
+    high: { pr: 2,   k: 1,   sm: 2048, shEvery: 1, fps: 0,  aa: true,  seg: 3, sw: 16, sh: 12, cs: 20, minFps: 28, burst: 12, fx: true, rainN: 300 }
   };
   var RB_SEG = 3, SPH_W = 16, SPH_H = 12, CYL_MAX = 20;
 
@@ -482,7 +482,8 @@
     scene.background = new THREE.Color(0x8ccf5a);
     var camera = new THREE.OrthographicCamera(-6, 6, 6, -6, 0.1, 200);
 
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x9bbf6a, 1.05));
+    var hemi = new THREE.HemisphereLight(0xffffff, 0x9bbf6a, 1.05);
+    scene.add(hemi);
     var sun = new THREE.DirectionalLight(0xfff1d6, 1.35);
     sun.position.set(-6, 20, 8);
     sun.target.position.set(6, 0, 7);
@@ -495,6 +496,7 @@
     S = {
       stage: stage, labels: labels, renderer: renderer, scene: scene, camera: camera, data: data,
       bought: data.bought, obstacles: [], seats: [], customers: [], spots: {}, placed: {}, lanterns: [], flames: [],
+      hemi: hemi, dayT: 0.35, rain: { on: false, amt: 0, next: 120 + Math.random() * 120, left: 0 }, steam: [], rainM: null, vig: null, envT: 0,
       particles: [], pops: [], vipT: 0, cat: null, staff: {}, hpads: {}, wageT: 0, st: {}, tickets: [], carry: [], carryKey: null, coins: [], coinSnd: 0, pick: 0, mk: null, hintKey: null,
       sun: sun, qLevel: qlv, q: Q0, auto: !!(data.settings && data.settings.qAuto), fps: 0, fpsN: 0, fpsT: 0, warm: 2, hintT: 0, rescueT: 0,
       t: 0, spawnT: 2, W: 1, H: 1, camT: new THREE.Vector3(6, 0, 6), v3: new THREE.Vector3()
@@ -1794,6 +1796,140 @@
     }
   }
 
+  // ---------- Ngày đêm, thời tiết, hơi nước ----------
+  var DAY_LEN = 420;   // một ngày đêm dài 7 phút
+  var DAY_KEYS = [
+    { t: 0.00, sun: 0x6b86ff, si: 0.40, sky: 0x7d8cff, gnd: 0x2a3a5a, hi: 0.60, bg: 0x1f3a2e },
+    { t: 0.22, sun: 0xffb98a, si: 0.85, sky: 0xffd9b8, gnd: 0x8a7a5a, hi: 0.80, bg: 0x9aa85a },
+    { t: 0.40, sun: 0xfff1d6, si: 1.35, sky: 0xffffff, gnd: 0x9bbf6a, hi: 1.05, bg: 0x8ccf5a },
+    { t: 0.65, sun: 0xfff1d6, si: 1.30, sky: 0xffffff, gnd: 0x9bbf6a, hi: 1.05, bg: 0x8ccf5a },
+    { t: 0.80, sun: 0xff8f55, si: 0.85, sky: 0xffc09a, gnd: 0x7a6a50, hi: 0.78, bg: 0x9a7a4a },
+    { t: 0.92, sun: 0x7a8cff, si: 0.45, sky: 0x8a96ff, gnd: 0x2a3a5a, hi: 0.62, bg: 0x2a4a3a },
+    { t: 1.00, sun: 0x6b86ff, si: 0.40, sky: 0x7d8cff, gnd: 0x2a3a5a, hi: 0.60, bg: 0x1f3a2e }
+  ];
+  var _ca = new THREE.Color(), _cb = new THREE.Color(), _grey = new THREE.Color(0x5a6a60);
+  var STEAM_GEO = new THREE.SphereGeometry(0.09, 8, 6);
+  var STEAM_MAT = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, depthWrite: false });
+  var GLOW_TEX = null;
+  function glowTex() {
+    if (GLOW_TEX) return GLOW_TEX;
+    var cv = document.createElement('canvas'); cv.width = cv.height = 64;
+    var g = cv.getContext('2d');
+    if (g.createRadialGradient) {
+      var gr = g.createRadialGradient(32, 32, 2, 32, 32, 30);
+      gr.addColorStop(0, 'rgba(255,214,120,1)'); gr.addColorStop(0.4, 'rgba(255,170,70,0.5)'); gr.addColorStop(1, 'rgba(255,140,40,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    }
+    GLOW_TEX = new THREE.CanvasTexture(cv);
+    return GLOW_TEX;
+  }
+  function updateEnv(dt) {
+    var R = S.rain;
+    S.dayT = (S.dayT + dt / DAY_LEN) % 1;
+    if (!R.on) {
+      R.next -= dt;
+      if (R.next <= 0) {
+        R.on = true; R.left = 60 + Math.random() * 50;
+        if (typeof Game.notify === 'function') Game.notify(tr('rain_start'));
+      }
+    } else {
+      R.left -= dt;
+      if (R.left <= 0) { R.on = false; R.next = 150 + Math.random() * 150; }
+    }
+    R.amt += ((R.on ? 1 : 0) - R.amt) * Math.min(1, dt * 0.5);
+    // ánh sáng theo giờ
+    var p = S.dayT, i = 0;
+    while (i < DAY_KEYS.length - 2 && p > DAY_KEYS[i + 1].t) i++;
+    var a = DAY_KEYS[i], b = DAY_KEYS[i + 1], f = clamp((p - a.t) / (b.t - a.t), 0, 1);
+    var si = (a.si + (b.si - a.si) * f) * (1 - 0.3 * R.amt), hi = (a.hi + (b.hi - a.hi) * f) * (1 - 0.15 * R.amt);
+    S.sun.color.copy(_ca.setHex(a.sun)).lerp(_cb.setHex(b.sun), f);
+    S.sun.intensity = si;
+    S.hemi.color.copy(_ca.setHex(a.sky)).lerp(_cb.setHex(b.sky), f);
+    S.hemi.groundColor.copy(_ca.setHex(a.gnd)).lerp(_cb.setHex(b.gnd), f);
+    S.hemi.intensity = hi;
+    S.scene.background.copy(_ca.setHex(a.bg)).lerp(_cb.setHex(b.bg), f).lerp(_grey, 0.4 * R.amt);
+    var nf = clamp((1.3 - si) / 0.9, 0, 1);
+    S.nightF = nf;
+    // đèn lồng sáng về đêm
+    for (var k = 0; k < S.lanterns.length; k++) {
+      var pv = S.lanterns[k];
+      if (!pv.userData.glow) {
+        var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+        sp.scale.set(1.6, 1.6, 1); sp.position.set(0, -0.64, 0.1);
+        pv.add(sp); pv.userData.glow = sp;
+      }
+      pv.userData.glow.material.opacity = nf * 0.9;
+      pv.userData.glow.visible = nf > 0.05;
+    }
+    // viền tối nhẹ về đêm và khi mưa
+    S.envT -= dt;
+    if (S.envT <= 0) {
+      S.envT = 0.5;
+      if (!S.vig) {
+        var stage = document.getElementById('stage'), lb = document.getElementById('labels');
+        var v = document.createElement('div');
+        v.style.cssText = 'position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,20,0) 45%,rgba(5,10,40,.75) 100%);transition:opacity 1s';
+        if (stage) { if (lb && lb.parentNode === stage) stage.insertBefore(v, lb); else stage.appendChild(v); }
+        S.vig = v;
+      }
+      S.vig.style.opacity = (0.12 + 0.55 * nf + 0.2 * R.amt).toFixed(2);
+    }
+    // hạt mưa (chỉ khi mức đồ họa Vừa/Cao)
+    var N = S.q.rainN;
+    if (N > 0 && (R.amt > 0.02)) {
+      if (!S.rainM || S.rainM.userData.n !== N) {
+        if (S.rainM) S.scene.remove(S.rainM);
+        var geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 6), 3));
+        var rm = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0xcfe6ff, transparent: true, opacity: 0.5, depthWrite: false }));
+        rm.frustumCulled = false;
+        var off = [];
+        for (var d = 0; d < N; d++) off.push({ x: (Math.random() - 0.5) * 18, y: Math.random() * 9, z: (Math.random() - 0.5) * 14 });
+        rm.userData = { n: N, off: off };
+        S.scene.add(rm); S.rainM = rm;
+      }
+      var rm2 = S.rainM, arr = rm2.geometry.attributes.position.array, pp = S.pl.position, o;
+      rm2.visible = true;
+      rm2.material.opacity = 0.55 * R.amt;
+      for (var j = 0; j < N; j++) {
+        o = rm2.userData.off[j];
+        o.y -= 14 * dt;
+        if (o.y < 0) { o.y = 9; o.x = (Math.random() - 0.5) * 18; o.z = (Math.random() - 0.5) * 14; }
+        arr[j * 6] = pp.x + o.x; arr[j * 6 + 1] = o.y; arr[j * 6 + 2] = pp.z + o.z;
+        arr[j * 6 + 3] = pp.x + o.x + 0.07; arr[j * 6 + 4] = o.y + 0.55; arr[j * 6 + 5] = pp.z + o.z;
+      }
+      rm2.geometry.attributes.position.needsUpdate = true;
+    } else if (S.rainM) {
+      S.rainM.visible = false;
+    }
+  }
+  function updateSteam(dt) {
+    var i, id;
+    if (S.q.fx) {
+      for (id in S.st) {
+        var st = S.st[id];
+        if (!st.cooking) continue;
+        st.steamT = (st.steamT || 0) - dt;
+        if (st.steamT <= 0 && S.steam.length < 26) {
+          st.steamT = 0.16;
+          var it = DEF[id], m = new THREE.Mesh(STEAM_GEO, STEAM_MAT);
+          m.position.set(it.x + (Math.random() - 0.5) * 0.3, 1.0, it.z + (Math.random() - 0.5) * 0.3);
+          S.scene.add(m);
+          S.steam.push({ m: m, t: 0, y0: m.position.y });
+        }
+      }
+    }
+    for (i = S.steam.length - 1; i >= 0; i--) {
+      var pf = S.steam[i];
+      pf.t += dt;
+      var k = pf.t / 1.3;
+      if (k >= 1) { S.scene.remove(pf.m); S.steam.splice(i, 1); continue; }
+      pf.m.position.y = pf.y0 + k * 0.9;
+      pf.m.position.x += dt * 0.15;
+      pf.m.scale.setScalar(Math.max(0.01, k < 0.3 ? 0.5 + k * 2.4 : 1.2 * (1 - (k - 0.3) / 0.7)));
+    }
+  }
+
   // ---------- Mèo Mướp ----------
   function buildCat() {
     var g = new THREE.Group(), o = 0xf29a3a;
@@ -1927,6 +2063,8 @@
     updateHirePads(dt);
     updateWages(dt);
     updateCat(dt);
+    updateEnv(dt);
+    updateSteam(dt);
     updateHud(dt);
 
     // hiệu ứng
