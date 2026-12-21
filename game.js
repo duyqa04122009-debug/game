@@ -35,7 +35,9 @@
     { id: 'buncha', st: 'pot',   icon: '🍢', time: 9, price: 52, need: { noodle: 1, meat: 2 } },
     { id: 'comtam', st: 'pot',   icon: '🍛', time: 7, price: 44, need: { rice: 1, meat: 1, veg: 1 } },
     { id: 'bunbo',  st: 'pot',   icon: '🍲', time: 9, price: 62, need: { noodle: 1, meat: 2, veg: 1 }, ch: 2 },
-    { id: 'banhbeo', st: 'stove', icon: '🥟', time: 5, price: 34, need: { rice: 1, veg: 1 }, ch: 2 }
+    { id: 'banhbeo', st: 'stove', icon: '🥟', time: 5, price: 34, need: { rice: 1, veg: 1 }, ch: 2 },
+    { id: 'caolau', st: 'pot',   icon: '🍜', time: 9, price: 72, need: { noodle: 1, meat: 1, veg: 2 }, ch: 3 },
+    { id: 'miquang', st: 'stove', icon: '🍜', time: 7, price: 58, need: { noodle: 1, meat: 1 }, ch: 3 }
   ];
   var DD = {};
   DISHES.forEach(function (d) { DD[d.id] = d; });
@@ -429,6 +431,18 @@
       p = sph(0.12, 0xfff2cf); p.scale.set(1, 0.35, 1); add(p, 0, 0.125, 0);
       add(rb(0.09, 0.012, 0.06, 0.005, 0xb5483a), -0.05, 0.15, 0.03, 0.1);
       add(sph(0.035, 0xc9202a), 0.05, 0.16, -0.03); add(sph(0.03, 0x4fb04a), -0.05, 0.155, -0.06);
+    } else if (id === 'caolau') {
+      plate();
+      p = sph(0.12, 0xe8c46a); p.scale.set(1, 0.5, 1); add(p, -0.04, 0.07, 0.02);
+      add(rb(0.11, 0.02, 0.07, 0.008, 0xb5483a), 0.08, 0.1, -0.05, 0.2);
+      add(rb(0.05, 0.02, 0.05, 0.008, 0xf3d27a), 0.1, 0.06, 0.08); add(rb(0.05, 0.02, 0.05, 0.008, 0xf3d27a), -0.1, 0.06, -0.09);
+      add(sph(0.03, 0x4fb04a), -0.02, 0.13, 0.04); add(sph(0.03, 0x4fb04a), 0.04, 0.12, 0.08);
+    } else if (id === 'miquang') {
+      bowl(0xffffff, 0xf5a623);
+      add(cyl(0.155, 0.155, 0.012, 0xf5c24f, 16), 0, 0.115, 0);
+      p = sph(0.12, 0xffe08a); p.scale.set(1, 0.35, 1); add(p, 0, 0.125, 0);
+      add(sph(0.04, 0xf2874a), -0.05, 0.16, 0.03); add(sph(0.025, 0xa5612c), 0.06, 0.16, 0.02);
+      add(cyl(0.1, 0.1, 0.012, 0xe8c88a, 12), 0.04, 0.2, -0.05, 0.3);
     } else if (id === 'banhbeo') {
       [[-0.13, 0.08], [0.13, 0.08], [0, -0.12]].forEach(function (q) {
         add(cyl(0.1, 0.09, 0.03, 0xffffff, 12), q[0], 0.02, q[1]);
@@ -528,6 +542,7 @@
     ROLES.forEach(function (r) { if (lvl(r.id) > 0) addStaff(r.id); });
     buildCat();
     buildStreet();
+    if ((data.story.step || 0) >= 10) buildHoiAn();
     if (isTet()) { buildTet(); if (typeof Game.notify === 'function') Game.notify(tr('tet_hello')); }
 
     // Chủ quán
@@ -999,7 +1014,7 @@
   function capIng() { return S.bought.fridge ? 16 : 6; }
   function canCook(dish) {
     if (!S.bought[dish.st]) return false;
-    if (dish.ch && (S.data.story.step || 0) < 5) return false;
+    if (dish.ch && (S.data.story.step || 0) < (dish.ch - 1) * 5) return false;
     var iv = S.data.inv;
     for (var k in dish.need) if ((iv[k] || 0) < dish.need[k]) return false;
     return true;
@@ -1301,7 +1316,7 @@
     seat.taken = true;
     var sx = LANE + (Math.random() * 2 - 1) * 1.6, sz = 13.8;
     var vip = null;
-    if (S.t - S.vipT > 90 && Math.random() < 0.3) { vip = Math.random() < 0.5 ? 'critic' : 'tourist'; S.vipT = S.t; }
+    if (S.t - S.vipT > 90 && Math.random() < ((S.data.story.step >= 10 && (S.nightF || 0) > 0.5) ? 0.55 : 0.3)) { vip = Math.random() < 0.5 ? 'critic' : 'tourist'; S.vipT = S.t; }
     var g = makeChar(vip ? VIP_LOOKS[vip] : CUSTOMER_LOOKS[Math.floor(Math.random() * CUSTOMER_LOOKS.length)]);
     g.position.set(sx, 0, sz);
     S.scene.add(g);
@@ -1391,6 +1406,7 @@
     var amt = Math.round(d.price * (0.85 + 0.3 * cu.served) * (S.bought.counter ? 1.15 : 1) * (1 + 0.05 * lvl('cashier')) * (1 + 0.04 * ownerLv('tip')) * (cu.vip === 'tourist' ? 2.5 : (cu.vip === 'critic' ? 2 : 1)));
     S.data.sold[cu.dish] = (S.data.sold[cu.dish] || 0) + 1;
     track(amt);
+    if (cu.vip) S.data.stats.vip = (S.data.stats.vip || 0) + 1;
     if (cu.food) {
       var df = makeFood('dirty'); df.position.copy(cu.food.position); df.rotation.y = cu.food.rotation.y;
       S.scene.add(df); cu.seat.dirty = true; cu.seat.dirtyG = df; cu.seat.claimed = false; cu.seat.cleanT = 0;
@@ -2047,6 +2063,28 @@
     }
   }
 
+  // ---------- Phố đèn lồng Hội An (từ Chương 3) ----------
+  function buildHoiAn() {
+    if (S.hoian) return;
+    S.hoian = true;
+    var n = S.q.walk === 1 ? 8 : (S.q.walk === 2 ? 14 : 20);
+    var cols = [0xe8352a, 0xffb02e, 0x4fc46a, 0xf27aa8, 0xff7a2e];
+    var wire = cyl(0.015, 0.015, 21, 0x6b4426, 6); wire.rotation.z = Math.PI / 2; at(wire, 9.7, 2.6, 10.1);
+    var wg = new THREE.Group(); wg.add(wire); S.scene.add(wg);
+    for (var i = 0; i < n; i++) {
+      var x = 0.4 + i * (19.4 / (n - 1)), col = cols[i % cols.length];
+      var pv = new THREE.Group();
+      var rope = cyl(0.01, 0.01, 0.3, 0x6b4426, 5); at(rope, 0, -0.15, 0); pv.add(rope);
+      var body = sph(0.27, col, { emissive: col }); body.scale.set(1, 1.2, 1); at(body, 0, -0.64, 0); pv.add(body);
+      var tas = cyl(0.015, 0.015, 0.22, 0xffd24a, 6); at(tas, 0, -1.12, 0); pv.add(tas);
+      pv.scale.setScalar(0.55);
+      pv.position.set(x, 2.6, 10.1 + 0.06 * Math.sin(i));
+      pv.userData = { side: 'R', ph: Math.random() * 6, keep: true };
+      mergeStatic(pv);
+      S.scene.add(pv); S.lanterns.push(pv);
+    }
+  }
+
   // ---------- Trang trí Tết (20/1 đến 20/2, hoặc thêm ?tet=1 vào link để xem thử) ----------
   function isTet() {
     var d = new Date(), m = d.getMonth() + 1, day = d.getDate();
@@ -2257,6 +2295,7 @@
   };
   Game.step = function (dt) { if (S) update(dt); };
   Game.blocked = function (x, z) { return blockedAt(x, z); };
+  Game.refreshStory = function () { if (S && S.data.story.step >= 10 && !S.hoian) buildHoiAn(); };
   Game.looks = LK;
   Game.setLook = function (look) {
     if (!S) return;
@@ -2274,7 +2313,7 @@
   };
   Game.dishes = DISHES; Game.ings = ING; Game.ingIds = ING_IDS;
   Game.cap = function () { return S ? capIng() : 6; };
-  Game.unlocked = function (d) { return !!(S && S.bought[d.st] && !(d.ch && S.data.story.step < 5)); };
+  Game.unlocked = function (d) { return !!(S && S.bought[d.st] && !(d.ch && S.data.story.step < (d.ch - 1) * 5)); };
   Game.setQuality = function (lv) { if (S && QUAL[lv]) applyQuality(lv); };
   Game.setAuto = function (b) { if (S) { S.auto = !!b; S.warm = 2; } };
   Game.quality = function () { return S ? S.qLevel : 'med'; };

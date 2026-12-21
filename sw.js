@@ -1,4 +1,4 @@
-var CACHE = 'qvt-v11';
+var CACHE = 'qvt-v12';
 var FILES = [
   './', 'index.html', 'style.css', 'firebase-config.js', 'lang.js', 'sound.js', 'save.js', 'perf.js', 'icons.js', 'game.js', 'app.js',
   'three-bundle.js', 'firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-firestore-compat.js'

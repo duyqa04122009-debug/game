@@ -302,7 +302,7 @@
       for (var k in x.need) need += Icons.html(k, 16) + x.need[k] + ' ';
       h += '<div class="item' + (open ? '' : ' lock') + '"><div class="ico">' + Icons.html(x.id, 38) + '</div><div class="grow"><b>' + t('dish_' + x.id) + '</b>' +
         '<small>' + need + '· ⏱ ' + x.time + ' ' + t('secs') + (open ? ' · ' + t('sold_n', { n: fmt((d.sold || {})[x.id] || 0) }) : '') + '</small></div>' +
-        (open ? '<b class="price">💰 ' + x.price + '</b>' : '<span class="tag">🔒 ' + t(x.ch && d.story.step < 5 ? 'need_ch2' : 'need_' + x.st) + '</span>') + '</div>';
+        (open ? '<b class="price">💰 ' + x.price + '</b>' : '<span class="tag">🔒 ' + t(x.ch && d.story.step < (x.ch - 1) * 5 ? 'need_ch' + x.ch : 'need_' + x.st) + '</span>') + '</div>';
     });
     h += '<p class="sec">' + t('menu_stock') + '</p>';
     Game.ingIds.forEach(function (k) {
@@ -341,7 +341,12 @@
     { k: 'hue2', n: 1, f: function (d) { return d.stats.rival || 0; }, g: 4, m: 400 },
     { k: 'hue3', n: 6, f: function (d) { return ['table1', 'table2', 'table3', 'table4', 'table5', 'table6', 'table7', 'table8'].filter(function (k) { return d.bought[k]; }).length; }, g: 4, m: 500 },
     { k: 'hue4', n: 3, f: function (d) { return (d.staff || {}).waiter || 0; }, g: 5, m: 600 },
-    { k: 'hue5', n: 50000, f: function (d) { return d.stats.earned; }, g: 10, m: 2000 }
+    { k: 'hue5', n: 50000, f: function (d) { return d.stats.earned; }, g: 10, m: 2000 },
+    { k: 'hoi1', n: 10, f: function (d) { return ((d.sold || {}).caolau || 0) + ((d.sold || {}).miquang || 0); }, g: 4, m: 400 },
+    { k: 'hoi2', n: 3, f: function (d) { return d.stats.vip || 0; }, g: 4, m: 500 },
+    { k: 'hoi3', n: 4, f: function (d) { return Object.keys(d.staff || {}).length; }, g: 5, m: 600 },
+    { k: 'hoi4', n: 3, f: function (d) { return d.stats.rival || 0; }, g: 5, m: 800 },
+    { k: 'hoi5', n: 200000, f: function (d) { return d.stats.earned; }, g: 12, m: 4000 }
   ];
   var storyMsg = '';
   function openStory(key) { storyMsg = key; openPanel('story'); }
@@ -352,8 +357,8 @@
   }
   function storyBlock() {
     var t = window.t, d = Save.data, s = d.story;
-    var ch2 = s.step >= 5, h = '<p class="sec">📖 ' + t(ch2 ? 'story_ch2' : 'story_ch1') + ' (' + Math.min(s.step - (ch2 ? 5 : 0), 5) + '/5)</p>';
-    if (s.step >= STORY.length) return h + '<p class="note2">' + t('story_end2') + '</p>';
+    var chn = s.step >= 10 ? 3 : (s.step >= 5 ? 2 : 1), h = '<p class="sec">📖 ' + t('story_ch' + chn) + ' (' + Math.min(s.step - (chn - 1) * 5, 5) + '/5)</p>';
+    if (s.step >= STORY.length) return h + '<p class="note2">' + t('story_end3') + '</p>';
     var x = STORY[s.step], cur = Math.min(x.f(d), x.n), ok = cur >= x.n;
     return h + itemRow('👵', t('so_' + x.k), '<i class="bar2"><b style="width:' + Math.round(cur / x.n * 100) + '%"></b></i>' + fmt(cur) + '/' + fmt(x.n) + ' · 💎' + x.g + (x.m ? ' 💰' + x.m : ''),
       ok ? '<button class="btn mini primary" data-act="storyclaim">' + t('daily_claim') + '</button>' : '<span class="tag">🔒</span>');
@@ -622,7 +627,9 @@
       if (!sx || sx.f(Save.data) < sx.n) return;
       Save.data.story.step++; Save.data.gems += sx.g; Save.data.money += sx.m;
       setHud(); Save.write(); Sound.play('claim');
-      openStory(Save.data.story.step === 5 ? 'story_end' : (Save.data.story.step >= STORY.length ? 'story_end2' : 'sd_' + sx.k));
+      var stp = Save.data.story.step;
+      Game.refreshStory();
+      openStory(stp === 5 ? 'story_end' : (stp === 10 ? 'story_end2' : (stp >= STORY.length ? 'story_end3' : 'sd_' + sx.k)));
     } else if (act === 'storyclose') {
       closePanel();
     } else if (act === 'avatar') {

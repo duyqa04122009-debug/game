@@ -1,4 +1,4 @@
-QUAN VIET TYCOON - GIAI DOAN 9: CHUONG 2 HUE + DOI THU NGON EXPRESS + PHO XA + TET
+QUAN VIET TYCOON - GIAI DOAN 10: CHUONG 3 HOI AN + PHO DEN LONG
 
 CACH CAP NHAT (da co ban cu tren GitHub):
 1) Giai nen zip. Vao repo GitHub > Add file > Upload files > chon TAT CA file vua giai nen
@@ -6,11 +6,10 @@ CACH CAP NHAT (da co ban cu tren GitHub):
 2) Khong can doi Firebase Rules o ban nay.
 3) Doi 1-2 phut, dong han trang roi mo lai.
 
-CHUONG 2 HUE (mo khi xong 5 buoc Chuong 1):
-- Mon moi: Bun bo Hue (noi pho) va Banh beo (bep). Co mo hinh 3D va icon rieng.
-- 5 buoc cot truyen moi trong bang Nhiem vu: ban 10 mon Hue, thang Ngon Express, co 6 ban, nang Phuc vu len cap 3, kiem 50.000.
-- Doi thu Ngon Express: thinh thoang khuyen mai 70 giay (khach it di va nong tinh hon).
-  Phuc vu it nhat 6 khach trong luc do de THANG: nhan 3 kim cuong va 5 sao.
-
-PHO XA: nguoi di bo tren via he, xe may chay ngang duong (xe may chi co o do hoa Vua/Cao).
-TET: tu 20/1 den 20/2 tu dong treo hoa mai. Muon xem thu ngay bay gio, them ?tet=1 vao cuoi link game.
+CHUONG 3 HOI AN (mo khi xong 5 buoc Chuong 2):
+- Mon moi: Cao lau (noi) va Mi Quang (bep), co mo hinh 3D va icon rieng.
+- 5 buoc cot truyen moi: ban 10 mon Hoi An, phuc vu 3 khach dac biet, thue it nhat 4 loai nhan vien,
+  thang Ngon Express 3 lan, kiem tong 200.000.
+- Pho den long: day den long nhieu mau treo truoc quan, sang ruc ve dem va dung dua nhe.
+  So den long it hon o do hoa Thap de may yeu van muot.
+- Ve dem, khach du lich va nha phe binh ghe quan nhieu hon.
